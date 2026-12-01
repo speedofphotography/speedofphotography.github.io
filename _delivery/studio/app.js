@@ -299,6 +299,14 @@ async function albumScreen(code) {
         await setLock({ emails }, "email");
         toast(emails.length > 1 ? `Saved. Any of the ${emails.length} emails opens it.` : "Saved. Their email opens it.");
       }) }, a.lockedBy === "email" ? "Use the client's emails" : "Open with the client's email") : null;
+    // A gallery with no client: the emails that open it are typed here.
+    const typed = !client ? h("textarea", { rows: "2", maxlength: "6000", placeholder: "One email per line", "aria-label": "Emails that open it" }) : null;
+    const useTyped = typed ? h("button", { type: "button", class: "btn btn-primary small", onclick: act(async () => {
+      const list = [...new Set(typed.value.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter((x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];
+      if (!list.length) throw new Error("Type an email first.");
+      await setLock({ emails: list }, "email");
+      toast(list.length > 1 ? `Saved. Any of the ${list.length} emails opens it.` : "Saved. That email opens it.");
+    }) }, a.lockedBy === "email" ? "Replace the emails" : "Open with these emails") : null;
     const removeIt = act(async () => {
       await setLock({ password: "" }, "");
       toast("Password removed. Anyone with the link can open it now.");
@@ -314,11 +322,13 @@ async function albumScreen(code) {
             h("button", { type: "button", class: "linkish", onclick: () => copy(known, "Password") }, "Copy"))
           : h("p", {}, "Clients need a password to open this gallery. (It isn't saved in your records.)"))
         : h("p", { class: "muted" }, "No password: anyone with the link can open this gallery.");
-    const hint = !client ? h("p", { class: "muted small" }, "Link this gallery to a client's shoot to open it with their email.")
+    const hint = !client ? h("p", { class: "muted small" }, a.lockedBy === "email"
+        ? "Not linked to a client. To change who can open it, type the emails again (they're stored scrambled, so they can't be shown here)."
+        : "Not linked to a client. Type the emails that open it, or link it to a client's shoot (on the shoot's page).")
       : !emails.length ? h("p", { class: "muted small" }, `${client.name} has no email in your records. `, h("a", { href: `#/clients/${client.id}/edit` }, "Add one"), " to open it with their email.")
       : a.lockedBy === "email" ? h("p", { class: "muted small" }, "Changing the client's emails updates this by itself.")
       : null;
-    passPanel.replaceChildren(h("h2", {}, "Password"), state, hint, h("div", { class: "row" }, useEmails, remove));
+    passPanel.replaceChildren(h("h2", {}, "Password"), state, hint, typed, h("div", { class: "row" }, useEmails, useTyped, remove));
   }
   showPass();
 

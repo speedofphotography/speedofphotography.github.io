@@ -438,11 +438,17 @@ const api = {
   async createAlbum(req, res) {
     const b = await readJson(req);
     const doc = await state.crm.load();
-    const client = doc.clients.find((c) => c.id === b.clientId);
-    if (!client) return fail(res, 400, "Pick a client for this gallery.");
+    // A gallery can be for a client in your records, or for nobody in particular (no client, no shoot): then it
+    // opens with the emails typed on the form, or for anyone with the link.
+    const client = b.clientId ? doc.clients.find((c) => c.id === b.clientId) : null;
+    if (b.clientId && !client) return fail(res, 400, "That client isn't in your records any more. Pick another, or no client.");
     const open = b.open === true;
-    const emails = emailList(client.email);
-    if (!open && !emails.length) return fail(res, 400, `${client.name || "This client"} has no email in your records yet. Add one (Edit client), or untick the box to leave the gallery open.`);
+    const emails = emailList(client ? client.email : b.emails);
+    if (!open && !emails.length) {
+      return fail(res, 400, client
+        ? `${client.name || "This client"} has no email in your records yet. Add one (Edit client), or untick the box to leave the gallery open.`
+        : "Type an email that opens it, or untick the box to leave the gallery open.");
+    }
     const meta = cleanMeta(b);
     if (!open) meta.access = await makeEmailLock(emails);
     let code;
@@ -496,7 +502,7 @@ const api = {
     if (b.emails !== undefined) {
       if (b.onlyIfEmail === true && !old.lock?.email) return send(res, 200, { locked: !!old.lock, lockedBy: lockedBy(old.lock), changed: false });
       const emails = emailList(b.emails);
-      if (!emails.length) return fail(res, 400, "Add the client's email first (Edit client).");
+      if (!emails.length) return fail(res, 400, "Add an email first.");
       meta.access = await makeEmailLock(emails, old.lock);
     } else {
       const password = cleanPassword(b.password);

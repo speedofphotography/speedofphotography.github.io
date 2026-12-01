@@ -592,23 +592,33 @@ export async function syncGalleryEmails(c) {
 function emailLockBox() {
   const box = h("input", { type: "checkbox", checked: true });
   const who = h("small", {});
+  // With no client picked, the emails that open it are typed here instead.
+  const typed = h("textarea", { rows: "2", maxlength: "6000", placeholder: "One email per line" });
+  const typedWrap = h("label", { class: "field" }, h("span", {}, "Emails that open it"), typed);
   let client = null;
+  const typedList = () => [...new Set(splitEmails(typed.value).filter((e) => EMAIL_RE.test(e)))];
   const sync = () => {
     const list = emailsOf(client);
+    typedWrap.hidden = !box.checked || !!client;
     who.replaceChildren(!box.checked ? "Anyone with the link can open it."
-      : !client ? "Pick a client first."
+      : !client ? "No client: type the emails that open it below."
       : list.length > 1 ? `Any of these works: ${list.join(", ")}.`
       : list.length ? `Their email: ${list[0]}.`
       : h("span", { class: "warn" }, `${client.name} has no email in your records yet. Add one (Edit client), or untick the box.`));
   };
   box.addEventListener("change", sync);
   return {
-    el: h("div", { class: "field" }, h("span", {}, "Password"),
-      h("label", { class: "check" }, box, " Clients open it with their email (the one they booked with)"), who),
+    el: h("div", {}, h("div", { class: "field" }, h("span", {}, "Password"),
+      h("label", { class: "check" }, box, " Clients open it with their email (the one they booked with)"), who), typedWrap),
     setClient: (c) => { client = c; sync(); },
+    emails: () => (client ? [] : typedList()),
     open: () => {
       if (!box.checked) return true;
-      if (!emailsOf(client).length) throw new Error(`${client?.name || "This client"} has no email in your records yet. Add one (Edit client), or untick the box to leave the gallery open.`);
+      if (!client) {
+        if (!typedList().length) throw new Error("Type an email that opens it, or untick the box to leave the gallery open.");
+        return false;
+      }
+      if (!emailsOf(client).length) throw new Error(`${client.name || "This client"} has no email in your records yet. Add one (Edit client), or untick the box to leave the gallery open.`);
       return false;
     },
   };
@@ -619,13 +629,9 @@ export async function galleryForm(q, { createGallery, lengthField }) {
   const preShoot = shootOf(q.get("shoot") || "");
   if (preShoot?.gallery) return go(`#/g/${preShoot.gallery}`);
   const clients = [...doc.clients].sort((a, b) => a.name.localeCompare(b.name));
-  if (!clients.length) {
-    return show(back("#/galleries", "Galleries"), h("section", { class: "panel narrow" }, h("h1", {}, "New gallery"),
-      h("p", {}, "Every gallery is for a client in your records, and you don't have any yet."),
-      h("a", { href: "#/clients/new?then=gallery", class: "btn btn-primary" }, "Add a client")));
-  }
-  const clientSel = select("clientId", [["", "Pick a client…"], ...clients.map((c) => [c.id, c.name])],
-    preShoot?.clientId || q.get("client") || "", { required: true });
+  // "No client" makes a gallery that isn't linked to anyone in your records (and so to no shoot either).
+  const clientSel = select("clientId", [["", "No client"], ...clients.map((c) => [c.id, c.name])],
+    preShoot?.clientId || q.get("client") || "");
   const shootSel = h("select", { name: "shootId", "aria-label": "Shoot" });
   const carInput = h("input", { name: "car", maxlength: "120" });
   const carList = h("datalist", { id: "gallery-car-list" });
@@ -639,9 +645,11 @@ export async function galleryForm(q, { createGallery, lengthField }) {
     const c = clientOf(clientSel.value);
     const open = c ? shootsOf(c.id).filter((s) => !s.gallery && s.status !== "cancelled") : [];
     shootSel.replaceChildren(...open.map((s) => h("option", { value: s.id }, `${s.car || shootName(s)}${s.date ? ` (${day(s.date)})` : ""}`)),
-      h("option", { value: "new" }, "New shoot (made with this gallery)"));
+      ...(c ? [h("option", { value: "new" }, "New shoot (made with this gallery)")] : []),
+      h("option", { value: "none" }, "No shoot"));
+    shootSel.disabled = !c;
     const pick = preShoot && open.includes(preShoot) ? preShoot : open.find((s) => ["shot", "editing"].includes(s.status));
-    shootSel.value = pick ? pick.id : "new";
+    shootSel.value = !c ? "none" : pick ? pick.id : "new";
     carList.replaceChildren(...carsOf(c).map((x) => h("option", { value: x })));
     pass.setClient(c);
     fillFromShoot();
@@ -658,10 +666,10 @@ export async function galleryForm(q, { createGallery, lengthField }) {
 
   const form = busyForm(h("form", { class: "panel narrow", autocomplete: "off" },
     h("h1", {}, "New gallery"),
-    field("Client", clientSel, h("span", {}, "Not listed? ", h("a", { href: "#/clients/new?then=gallery" }, "Add a new client"), ".")),
-    field("Shoot", shootSel, "The gallery is linked to this shoot in your records."),
+    field("Client", clientSel, h("span", {}, "Not listed? ", h("a", { href: "#/clients/new?then=gallery" }, "Add a new client"), ", or leave it as No client.")),
+    field("Shoot", shootSel, "The gallery is linked to this shoot in your records. No shoot leaves it unlinked."),
     field("Car", [carInput, carList], "Goes into the link and the default title."),
-    field("Title", h("input", { name: "title", maxlength: "120" }), "Leave blank for \"Client's Car\"."),
+    field("Title", h("input", { name: "title", maxlength: "120" }), "Leave blank for \"Client's Car\" (just the car with no client)."),
     field("Shoot date", dateInput),
     length.el,
     pass.el,
@@ -669,16 +677,17 @@ export async function galleryForm(q, { createGallery, lengthField }) {
       "Thanks for a great shoot! Let me know if you'd like any extra edits.")),
     h("button", { type: "submit", class: "btn btn-primary" }, "Create gallery")),
   async (d) => {
-    const c = clientOf(clientSel.value);
-    if (!c) throw new Error("Pick a client for this gallery.");
+    const c = clientOf(clientSel.value) || null;
     const open = pass.open();
     const car = carInput.value.trim();
     const date = dateInput.value;
+    const title = String(d.get("title") || "").trim()
+      || (c ? (car ? `${c.name}'s ${car}` : `${c.name}'s photos`) : car || "Your photos");
     const code = await createGallery({
-      clientId: c.id, client: c.name, car, date, expires: length.end(),
-      title: String(d.get("title") || "").trim() || (car ? `${c.name}'s ${car}` : `${c.name}'s photos`),
-      message: String(d.get("message") || ""), open,
+      clientId: c ? c.id : "", client: c ? c.name : "", car, date, expires: length.end(),
+      title, message: String(d.get("message") || ""), open, emails: pass.emails(),
     });
+    if (!c || shootSel.value === "none") return go(`#/g/${code}`); // not linked to anyone in your records
     let s = shootOf(shootSel.value);
     if (!s) {
       s = { id: newId(), created: now(), clientId: c.id, car, title: "", date, time: "", location: "", package: "",
