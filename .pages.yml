@@ -717,23 +717,6 @@ content:
   - name: shop_url
     label: Your Pictorem gallery link (the Prints menu link appears once this is filled in)
     type: string
-  - name: prints
-    label: Prints for sale
-    type: object
-    list: true
-    fields:
-    - name: image
-      label: Photo
-      type: image
-    - name: title
-      label: Title (e.g. the car)
-      type: string
-    - name: link
-      label: Link to this photo on Pictorem (leave blank to open your whole Pictorem gallery)
-      type: string
-    - name: note
-      label: Small note under the title (optional)
-      type: string
   - name: nav_label
     label: Menu & footer link text
     type: string
@@ -756,13 +739,10 @@ content:
     label: Intro text
     type: text
   - name: shop_button
-    label: Button that opens your whole Pictorem gallery
-    type: string
-  - name: card_button
-    label: Link text on each print
+    label: Button text (opens your Pictorem gallery)
     type: string
   - name: fulfilment_note
-    label: Small print at the bottom (who prints and ships)
+    label: Small print under the button (who prints and ships)
     type: text
   - name: coming_soon
     label: Text shown before the shop link is filled in
