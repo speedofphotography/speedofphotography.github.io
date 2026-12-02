@@ -538,6 +538,7 @@ function galleryPanel(s, c, { createGallery, loadAlbums, refresh }) {
         h("a", { href: `#/g/${s.gallery}`, class: "btn btn-line small" }, "Manage photos")),
       s.galleryBy === "email" ? h("p", { class: "muted" }, emailsOf(c).length > 1 ? "Opens with any of: " : "Opens with: ",
         h("code", {}, emailsOf(c).join(", ") || "the client's email")) : null,
+      s.galleryBy === "master" ? h("p", { class: "muted" }, "Opens only with your master password.") : null,
       s.galleryBy !== "email" && s.galleryPass ? h("p", { class: "muted" }, "Password: ", h("code", {}, s.galleryPass), " ",
         h("button", { type: "button", class: "linkish", onclick: () => copy(s.galleryPass, "Password") }, "Copy")) : null,
       h("button", { type: "button", class: "linkish", onclick: async () => {
@@ -589,37 +590,63 @@ export async function syncGalleryEmails(c) {
 }
 
 // The "opens with their email" box on the new-gallery form. On by default; untick to leave the gallery open.
-function emailLockBox() {
-  const box = h("input", { type: "checkbox", checked: true });
+// How a new gallery opens: the client's email (or emails typed in, with no client), a password you choose, only
+// your master password, or for anyone with the link.
+function lockChooser(masterSet) {
+  let client = null;
+  const radios = {};
+  const option = (value, text) => {
+    const r = h("input", { type: "radio", name: "lockHow", value });
+    radios[value] = r;
+    r.addEventListener("change", sync);
+    return h("label", { class: "check" }, r, " ", text);
+  };
+  const emailText = h("span", {});
+  const choices = [option("email", emailText), option("password", "A password I choose"),
+    option("master", "Only my master password"), option("open", "No password: anyone with the link")];
+  radios.email.checked = true;
   const who = h("small", {});
   // With no client picked, the emails that open it are typed here instead.
   const typed = h("textarea", { rows: "2", maxlength: "6000", placeholder: "One email per line" });
   const typedWrap = h("label", { class: "field" }, h("span", {}, "Emails that open it"), typed);
-  let client = null;
+  const pw = h("input", { type: "text", maxlength: "200", autocomplete: "off", spellcheck: "false", autocapitalize: "off" });
+  const pwWrap = h("label", { class: "field" }, h("span", {}, "Gallery password"), pw,
+    h("small", {}, "At least 4 characters. Send it to the client with the link. Your master password opens it too."));
   const typedList = () => [...new Set(splitEmails(typed.value).filter((e) => EMAIL_RE.test(e)))];
-  const sync = () => {
+  const how = () => (Object.values(radios).find((r) => r.checked) || radios.email).value;
+  function sync() {
     const list = emailsOf(client);
-    typedWrap.hidden = !box.checked || !!client;
-    who.replaceChildren(!box.checked ? "Anyone with the link can open it."
-      : !client ? "No client: type the emails that open it below."
+    emailText.textContent = client ? "Their email (the one they booked with)" : "Emails I type in";
+    typedWrap.hidden = how() !== "email" || !!client;
+    pwWrap.hidden = how() !== "password";
+    const k = how();
+    who.replaceChildren(k === "open" ? "Anyone with the link can open it."
+      : k === "password" ? ""
+      : k === "master" ? (masterSet ? "Only your master password opens it, so clients can't open it on their own."
+        : h("span", { class: "warn" }, "You haven't set a master password yet. Set one in Settings first, or pick another way."))
+      : !client ? "Type the emails that open it below."
       : list.length > 1 ? `Any of these works: ${list.join(", ")}.`
       : list.length ? `Their email: ${list[0]}.`
-      : h("span", { class: "warn" }, `${client.name} has no email in your records yet. Add one (Edit client), or untick the box.`));
-  };
-  box.addEventListener("change", sync);
+      : h("span", { class: "warn" }, `${client.name} has no email in your records yet. Add one (Edit client), or pick another way.`));
+  }
   return {
-    el: h("div", {}, h("div", { class: "field" }, h("span", {}, "Password"),
-      h("label", { class: "check" }, box, " Clients open it with their email (the one they booked with)"), who), typedWrap),
+    el: h("div", {}, h("div", { class: "field" }, h("span", {}, "Password"), ...choices, who), typedWrap, pwWrap),
     setClient: (c) => { client = c; sync(); },
-    emails: () => (client ? [] : typedList()),
-    open: () => {
-      if (!box.checked) return true;
-      if (!client) {
-        if (!typedList().length) throw new Error("Type an email that opens it, or untick the box to leave the gallery open.");
-        return false;
+    // { how, emails, password }, or an error saying what's missing.
+    value() {
+      const k = how();
+      if (k === "email") {
+        if (!client && !typedList().length) throw new Error("Type an email that opens it, or pick another way to open it.");
+        if (client && !emailsOf(client).length) throw new Error(`${client.name || "This client"} has no email in your records yet. Add one (Edit client), or pick another way to open it.`);
+        return { how: k, emails: client ? [] : typedList(), password: "" };
       }
-      if (!emailsOf(client).length) throw new Error(`${client.name || "This client"} has no email in your records yet. Add one (Edit client), or untick the box to leave the gallery open.`);
-      return false;
+      if (k === "password") {
+        const p = pw.value.trim();
+        if (p.length < 4) throw new Error("Make the gallery password at least 4 characters.");
+        return { how: k, emails: [], password: p };
+      }
+      if (k === "master" && !masterSet) throw new Error("Set a master password in Settings first, or pick another way to open it.");
+      return { how: k, emails: [], password: "" };
     },
   };
 }
@@ -638,7 +665,9 @@ export async function galleryForm(q, { createGallery, lengthField }) {
   carInput.setAttribute("list", "gallery-car-list");
   const dateInput = h("input", { name: "date", type: "date", value: preShoot?.date || today() });
   const length = lengthField(galleryDays());
-  const pass = emailLockBox();
+  let masterSet = false;
+  try { masterSet = (await api("GET", "/api/master")).set; } catch (e) { if (e instanceof Locked) throw e; }
+  const pass = lockChooser(masterSet);
 
   // The client's shoots that don't have a gallery yet; the newest one that's been shot is picked to start with.
   function fillShoots() {
@@ -678,16 +707,19 @@ export async function galleryForm(q, { createGallery, lengthField }) {
     h("button", { type: "submit", class: "btn btn-primary" }, "Create gallery")),
   async (d) => {
     const c = clientOf(clientSel.value) || null;
-    const open = pass.open();
+    const lock = pass.value();
     const car = carInput.value.trim();
     const date = dateInput.value;
     const title = String(d.get("title") || "").trim()
       || (c ? (car ? `${c.name}'s ${car}` : `${c.name}'s photos`) : car || "Your photos");
     const code = await createGallery({
       clientId: c ? c.id : "", client: c ? c.name : "", car, date, expires: length.end(),
-      title, message: String(d.get("message") || ""), open, emails: pass.emails(),
+      title, message: String(d.get("message") || ""), lock: lock.how, emails: lock.emails, password: lock.password,
     });
-    if (!c || shootSel.value === "none") return go(`#/g/${code}`); // not linked to anyone in your records
+    if (!c || shootSel.value === "none") { // not linked to anyone in your records
+      if (lock.how === "password") toast(`Gallery made. Its password is ${lock.password}. It isn't saved anywhere, so note it now.`);
+      return go(`#/g/${code}`);
+    }
     let s = shootOf(shootSel.value);
     if (!s) {
       s = { id: newId(), created: now(), clientId: c.id, car, title: "", date, time: "", location: "", package: "",
@@ -695,8 +727,8 @@ export async function galleryForm(q, { createGallery, lengthField }) {
       doc.shoots.push(s);
     } else if (["inquiry", "booked", "shot"].includes(s.status)) s.status = "editing";
     s.gallery = code;
-    s.galleryPass = "";
-    s.galleryBy = open ? "" : "email";
+    s.galleryPass = lock.how === "password" ? lock.password : "";
+    s.galleryBy = lock.how === "open" ? "" : lock.how;
     if (car && !carsOf(c).some((x) => x.toLowerCase() === car.toLowerCase())) c.cars = [...carsOf(c), car].join("\n");
     try { await save(); }
     catch (e) { if (!(e instanceof Locked)) toast(`Gallery made, but linking it to the shoot didn't save: ${e.message}`, true); }
@@ -706,11 +738,11 @@ export async function galleryForm(q, { createGallery, lengthField }) {
 }
 
 // After a gallery's lock changes in Studio, the shoot it belongs to remembers how it opens now.
-export async function setGalleryLock(code, by) {
+export async function setGalleryLock(code, by, password = "") {
   await load();
   const s = doc.shoots.find((x) => x.gallery === code);
-  if (!s || ((s.galleryBy || "") === by && !s.galleryPass)) return;
+  if (!s || ((s.galleryBy || "") === by && (s.galleryPass || "") === password)) return;
   s.galleryBy = by;
-  s.galleryPass = "";
+  s.galleryPass = password;
   await save();
 }

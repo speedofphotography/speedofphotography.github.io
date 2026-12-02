@@ -263,7 +263,10 @@ async function eachLimit(items, limit, fn) {
 // A password needs at least this many characters. Galleries made before passwords existed have none and stay open.
 const MIN_PASS = 4;
 // How a gallery is opened: "email" (the client's emails), "password" (an older gallery's own password) or "" (open).
-const lockedBy = (lock) => (lock ? (lock.email ? "email" : "password") : "");
+const lockedBy = (lock) => (lock ? (lock.email ? "email" : lock.master ? "master" : "password") : "");
+const masterIsSet = async () => !!(await state.r2.getBuffer(MASTER_KEY));
+// A lock only the master password opens: its own password is long and random and never kept anywhere.
+const masterOnlyLock = async () => ({ ...(await makeLock(crypto.randomBytes(32).toString("base64url"))), master: true });
 const saveMetaFile = (code, meta) => state.r2.put(`${code}/${META_FILE}`, JSON.stringify(meta, null, 2) + "\n", "application/json");
 
 async function summary(code) {
@@ -442,15 +445,27 @@ const api = {
     // opens with the emails typed on the form, or for anyone with the link.
     const client = b.clientId ? doc.clients.find((c) => c.id === b.clientId) : null;
     if (b.clientId && !client) return fail(res, 400, "That client isn't in your records any more. Pick another, or no client.");
-    const open = b.open === true;
-    const emails = emailList(client ? client.email : b.emails);
-    if (!open && !emails.length) {
-      return fail(res, 400, client
-        ? `${client.name || "This client"} has no email in your records yet. Add one (Edit client), or untick the box to leave the gallery open.`
-        : "Type an email that opens it, or untick the box to leave the gallery open.");
-    }
+    // How it opens: "email" (the client's emails, or ones typed in), "password" (one you choose), "master" (only
+    // your master password) or "open" (anyone with the link). Older Studio windows send open: true/false.
+    const how = ["email", "password", "master", "open"].includes(b.lock) ? b.lock : b.open === true ? "open" : "email";
     const meta = cleanMeta(b);
-    if (!open) meta.access = await makeEmailLock(emails);
+    if (how === "email") {
+      const emails = emailList(client ? client.email : b.emails);
+      if (!emails.length) {
+        return fail(res, 400, client
+          ? `${client.name || "This client"} has no email in your records yet. Add one (Edit client), or pick another way to open it.`
+          : "Type an email that opens it, or pick another way to open it.");
+      }
+      meta.access = await makeEmailLock(emails);
+    } else if (how === "password") {
+      const password = cleanPassword(b.password);
+      if (password.length < MIN_PASS) return fail(res, 400, `Make the password at least ${MIN_PASS} characters.`);
+      if (password.length > 200) return fail(res, 400, "That password is too long.");
+      meta.access = await makeLock(password);
+    } else if (how === "master") {
+      if (!(await masterIsSet())) return fail(res, 400, "Set a master password in Settings first.");
+      meta.access = await masterOnlyLock();
+    }
     let code;
     for (let i = 0; i < 5 && !code; i++) {
       const c = makeCode(text(b.client, 120), text(b.car, 120));
@@ -499,7 +514,10 @@ const api = {
     const old = await metaOf(code);
     if (!old.found) return fail(res, 404, "There's no gallery with that link.");
     const meta = cleanMeta(old);
-    if (b.emails !== undefined) {
+    if (b.master === true) {
+      if (!(await masterIsSet())) return fail(res, 400, "Set a master password in Settings first.");
+      meta.access = await masterOnlyLock();
+    } else if (b.emails !== undefined) {
       if (b.onlyIfEmail === true && !old.lock?.email) return send(res, 200, { locked: !!old.lock, lockedBy: lockedBy(old.lock), changed: false });
       const emails = emailList(b.emails);
       if (!emails.length) return fail(res, 400, "Add an email first.");

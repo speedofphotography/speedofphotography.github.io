@@ -87,7 +87,7 @@ async function albumsScreen() {
         h("h2", {}, h("a", { href: `#/g/${a.code}` }, a.title || a.client || a.code)),
         h("p", { class: "muted" }, who ? h("a", { href: `#/shoots/${shoot.id}` }, who.name) : a.client && a.title ? a.client : "",
           a.date ? `${who || (a.client && a.title) ? " · " : ""}${day(a.date)}` : ""),
-        h("p", {}, `${plural(a.count, "file")}${a.count ? ` · ${size(a.size)}` : ""}${a.lockedBy === "email" ? " · Opens by email" : a.locked ? " · Password" : ""}`),
+        h("p", {}, `${plural(a.count, "file")}${a.count ? ` · ${size(a.size)}` : ""}${a.lockedBy === "email" ? " · Opens by email" : a.lockedBy === "master" ? " · Master password only" : a.locked ? " · Password" : ""}`),
         h("p", { class: a.expired ? "warn" : "muted" }, a.expired ? `Expired ${day(a.expires)}` : a.expires ? `Open until ${day(a.expires)}` : "No end date")),
       h("button", { type: "button", class: "btn btn-line small", onclick: () => copy(a.link) }, "Copy link"));
   }));
@@ -276,20 +276,23 @@ async function albumScreen(code) {
   });
 
   // ----- password -----
-  // A gallery opens with the client's email (any of a group's), with an older gallery's own password, or for anyone
-  // with the link. Galleries made before passwords existed stay open unless you change that here.
+  // A gallery opens with the client's email (any of a group's), with a password you choose, only with your master
+  // password, or for anyone with the link. Galleries made before passwords existed stay open unless you change that.
   const passPanel = h("section", { class: "panel" });
+  let masterSet = false;
+  let lastPass = ""; // a password set here on a gallery with no shoot, shown until you leave the page
+  api("GET", "/api/master").then((m) => { masterSet = !!m.set; showPass(); }, () => {});
   function showPass() {
     const emails = crm.emailsOf(client);
-    const known = shoot?.galleryPass || "";
+    const known = shoot?.galleryPass || lastPass;
     const act = (fn) => async (e) => {
       const b = e.currentTarget;
       b.disabled = true;
       try { await fn(); showPass(); } catch (ex) { b.disabled = false; if (!(ex instanceof Locked)) toast(ex.message, true); }
     };
-    const setLock = async (body, by) => {
+    const setLock = async (body, by, password = "") => {
       await api("PUT", `/api/albums/${enc(code)}/password`, body);
-      await crm.setGalleryLock(code, by);
+      await crm.setGalleryLock(code, by, password);
       a.locked = !!by;
       a.lockedBy = by;
       dropAlbums();
@@ -307,6 +310,24 @@ async function albumScreen(code) {
       await setLock({ emails: list }, "email");
       toast(list.length > 1 ? `Saved. Any of the ${list.length} emails opens it.` : "Saved. That email opens it.");
     }) }, a.lockedBy === "email" ? "Replace the emails" : "Open with these emails") : null;
+    // A password you choose. Kept with the shoot in your records so you can look it up and email it.
+    const pwInput = h("input", { type: "text", maxlength: "200", autocomplete: "off", spellcheck: "false", autocapitalize: "off",
+      placeholder: "A password I choose", "aria-label": "Gallery password" });
+    const usePw = h("button", { type: "button", class: "btn btn-line small", onclick: act(async () => {
+      const pw = pwInput.value.trim();
+      if (pw.length < 4) throw new Error("Make the password at least 4 characters.");
+      await setLock({ password: pw }, "password", pw);
+      lastPass = pw;
+      toast(shoot ? `Saved. The password is ${pw}.` : `Saved. The password is ${pw}. It isn't saved anywhere (no shoot), so note it now.`);
+    }) }, a.lockedBy === "password" ? "Change password" : "Use this password");
+    const useMaster = h("button", { type: "button", class: "btn btn-line small", disabled: a.lockedBy === "master", onclick: (e) => {
+      if (!masterSet) { toast("Set a master password in Settings first.", true); return; }
+      if (!confirm("Only your master password will open this gallery, so clients can't open it on their own. Go ahead?")) return;
+      act(async () => {
+        await setLock({ master: true }, "master");
+        toast("Saved. Only your master password opens it now.");
+      })(e);
+    } }, "Only my master password");
     const removeIt = act(async () => {
       await setLock({ password: "" }, "");
       toast("Password removed. Anyone with the link can open it now.");
@@ -315,7 +336,8 @@ async function albumScreen(code) {
       if (confirm("Remove the password? Anyone with the link will be able to open this gallery.")) removeIt(e);
     } }, "Remove password") : null;
     const list = h("code", {}, emails.join(", "));
-    const state = a.lockedBy === "email"
+    const state = a.lockedBy === "master" ? h("p", {}, "Only your master password opens this gallery.")
+      : a.lockedBy === "email"
       ? h("p", {}, emails.length > 1 ? "Clients open it with their email. Any of these works: " : emails.length ? "Clients open it with their email: " : "Clients open it with their email.", emails.length ? list : "")
       : a.locked
         ? (known ? h("p", {}, "Clients need this password to open the gallery: ", h("code", {}, known), " ",
@@ -328,7 +350,11 @@ async function albumScreen(code) {
       : !emails.length ? h("p", { class: "muted small" }, `${client.name} has no email in your records. `, h("a", { href: `#/clients/${client.id}/edit` }, "Add one"), " to open it with their email.")
       : a.lockedBy === "email" ? h("p", { class: "muted small" }, "Changing the client's emails updates this by itself.")
       : null;
-    passPanel.replaceChildren(h("h2", {}, "Password"), state, hint, typed, h("div", { class: "row" }, useEmails, useTyped, remove));
+    passPanel.replaceChildren(h("h2", {}, "Password"), state, hint, typed, h("div", { class: "row" }, useEmails, useTyped),
+      h("div", { class: "row pass-row" }, pwInput, usePw),
+      h("div", { class: "row" }, useMaster, remove),
+      h("p", { class: "muted small" }, masterSet ? "Your master password opens it whichever way you pick."
+        : h("span", {}, "Set a master password in ", h("a", { href: "#/settings" }, "Settings"), " to open any gallery yourself.")));
   }
   showPass();
 
@@ -467,7 +493,7 @@ async function masterSettings() {
   });
   removeBtn.addEventListener("click", async () => {
     if (!passphrase.value) { toast("Type your passphrase first.", true); passphrase.focus(); return; }
-    if (!confirm("Remove the master password? Galleries will only open with their own password or the client's email.")) return;
+    if (!confirm("Remove the master password? Galleries will only open with their own password or the client's email, and any set to \"Only my master password\" won't open for anyone until you set one again.")) return;
     try {
       m = { ...m, ...(await api("PUT", "/api/master", { remove: true, passphrase: passphrase.value })) };
       form.reset();

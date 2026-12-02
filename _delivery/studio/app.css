@@ -55,6 +55,8 @@ p { margin: 0 0 8px; }
 .field span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; }
 .field small { display: block; margin-top: 6px; color: var(--muted); font-size: 0.82rem; }
 .field .check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text); cursor: pointer; }
+.field .check input { width: auto; flex: none; margin: 0; }
+.field .check span { display: inline; margin: 0; color: inherit; font-size: inherit; }
 .pass-row { align-items: center; gap: 8px; }
 .pass-row input { flex: 1; min-width: 0; width: auto; }
 input, textarea, select { width: 100%; padding: 11px 12px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }

@@ -171,6 +171,7 @@ function lockOf(a) {
   } catch { return null; }
   const lock = { iter, salt: a.salt, hash: a.hash };
   if (a.email === true) Object.assign(lock, { more, email: true });
+  else if (a.master === true) lock.master = true; // only the master password opens it (see masterOnlyLock in Studio)
   return lock;
 }
 

@@ -54,7 +54,7 @@ const SCHEMA = {
   clients: { id: ID, name: str(120), email: str(6000), phone: str(60), instagram: str(80), cars: str(1000),
     source: str(60), notes: str(5000), created: str(40) },
   shoots: { id: ID, clientId: ID, car: str(120), title: str(160), date: str(10), time: str(10), location: str(200),
-    package: str(120), status: oneOf(STATUSES), payment: oneOf(PAYMENTS), amount: str(40), gallery: str(90), galleryPass: str(200), galleryBy: oneOf(["", "email", "password"]),
+    package: str(120), status: oneOf(STATUSES), payment: oneOf(PAYMENTS), amount: str(40), gallery: str(90), galleryPass: str(200), galleryBy: oneOf(["", "email", "password", "master"]),
     sentThanks: str(40), sentGallery: str(40),
     notes: str(5000), created: str(40), bookingId: str(80) },
   notes: { id: ID, clientId: ID, shootId: ID, at: str(40), kind: oneOf(NOTE_KINDS), text: str(5000) },
