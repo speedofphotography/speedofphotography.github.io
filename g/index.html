@@ -6,10 +6,10 @@ noindex: true
 no_fx: true
 styles:
   - "/gallery-layouts.css?v=2"
-  - "/delivery.css?v=5"
+  - "/delivery.css?v=6"
 scripts:
   - "/gallery-layouts.js?v=3"
-  - "/delivery.js?v=11"
+  - "/delivery.js?v=12"
 # Client photo delivery. Every gallery link (/g/<code>/) shows this page; delivery.js loads the photos.
 # How galleries are set up is explained in the comment at the top of delivery.js.
 ---
@@ -32,7 +32,10 @@ scripts:
         <form class="delivery-open" data-d="unlock" hidden>
           <label for="gallery-password" data-d="unlock-label">This gallery has a password. Enter the one I sent you with the link.</label>
           <div class="delivery-open-row">
-            <input id="gallery-password" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required maxlength="200">
+            <div class="delivery-pass">
+              <input id="gallery-password" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required maxlength="200">
+              <button type="button" class="delivery-peek" data-d="peek" aria-label="Show password" aria-pressed="false" aria-controls="gallery-password"><svg class="peek-show" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="peek-hide" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
             <button type="submit" class="btn btn-primary">Open</button>
           </div>
           <p class="delivery-unlock-error" data-d="unlock-error" aria-live="polite" hidden></p>

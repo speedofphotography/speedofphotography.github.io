@@ -16,7 +16,7 @@ const $ = (name) => document.querySelector(`[data-d="${name}"]`);
 const els = {
   title: $("title"), meta: $("meta"), message: $("message"), open: $("open"), actions: $("actions"),
   zip: $("zip"), zipStatus: $("zip-status"), state: $("state"), grid: $("grid"), help: $("help"), lb: $("lightbox"),
-  unlock: $("unlock"), unlockError: $("unlock-error"), unlockLabel: $("unlock-label"), stage: $("stage"),
+  unlock: $("unlock"), unlockError: $("unlock-error"), unlockLabel: $("unlock-label"), stage: $("stage"), peek: $("peek"),
 };
 
 const code = (location.pathname.match(/^\/g\/([^/]+)/) || [])[1] || "";
@@ -128,11 +128,26 @@ function askPassword() {
     input.type = "text"; // not "email": the master password works here too
     input.autocomplete = "email";
     input.inputMode = "email";
+    els.peek.hidden = true; // the box already shows what's typed
   }
   els.unlock.hidden = false;
   els.help.hidden = false;
   input.focus();
 }
+// The eye button: shows the password while it's pressed in, hides it again on a second press.
+function peek(show) {
+  els.peek.setAttribute("aria-pressed", String(show));
+  els.peek.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  if (ask !== "email") els.unlock.password.type = show ? "text" : "password";
+}
+els.peek.addEventListener("click", () => {
+  const input = els.unlock.password;
+  const at = [input.selectionStart, input.selectionEnd];
+  peek(els.peek.getAttribute("aria-pressed") !== "true");
+  input.focus();
+  try { input.setSelectionRange(...at); } catch { /* not a text box any more */ }
+});
+
 els.unlock.addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = els.unlock.querySelector("button");
@@ -148,6 +163,7 @@ els.unlock.addEventListener("submit", async (e) => {
       remember((await res.json()).k);
       els.unlock.hidden = true;
       els.unlock.reset();
+      peek(false);
       setState("Loading your photos…");
       load();
     } else if (res.status === 401) {
