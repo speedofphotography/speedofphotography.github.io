@@ -144,6 +144,16 @@ export async function logEmail(clientId, shootId, text, kind) {
   if (s && kind === "gallery") s.sentGallery = now();
   await save();
 }
+// The same, for a gallery that isn't linked to a shoot: there's no client to file it under, so just the date.
+export const galleryMailOf = (code) => doc?.settings?.galleryMail?.[code] || {};
+export async function logGalleryMail(code, kind) {
+  await load();
+  if (kind !== "thanks" && kind !== "gallery") return;
+  const all = { ...(doc.settings?.galleryMail || {}) };
+  all[code] = { ...(all[code] || {}), [kind]: now() };
+  doc.settings = { ...(doc.settings || {}), galleryMail: all };
+  await save();
+}
 // Your own wording for the thank-you and photos-ready emails (Settings), or null for the original wording.
 export const savedTemplate = (kind) => doc?.settings?.templates?.[kind] || null;
 export async function setTemplate(kind, value) {

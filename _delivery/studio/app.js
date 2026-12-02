@@ -360,17 +360,21 @@ async function albumScreen(code) {
 
   // ----- emails to the client -----
   // The two emails for every gallery: thanks for the shoot (with next steps), and the photos are ready.
-  const mailCard = (kind, title, about, sent) => h("a", { class: "mail-pick", href: `#/email?client=${client.id}&shoot=${shoot.id}&kind=${kind}&back=g` },
+  // The day it was sent, on this computer's clock (the saved time is UTC, so evening sends read as tomorrow).
+  const localDay = (t) => { const d = new Date(t); return isNaN(d) ? String(t).slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  // With no client, the email screen asks who it goes to.
+  const sentLog = client ? { thanks: shoot.sentThanks, gallery: shoot.sentGallery } : crm.galleryMailOf(code);
+  const mailCard = (kind, title, about, sent) => h("a", { class: "mail-pick",
+    href: client ? `#/email?client=${client.id}&shoot=${shoot.id}&kind=${kind}&back=g` : `#/email?gallery=${enc(code)}&kind=${kind}` },
     h("strong", {}, title), h("small", {}, about),
-    h("span", { class: sent ? "mail-sent" : "muted small" }, sent ? `Sent ${day(sent.slice(0, 10))}` : "Not sent yet"));
+    h("span", { class: sent ? "mail-sent" : "muted small" }, sent ? `Sent ${day(localDay(sent))}` : "Not sent yet"));
   const mailPanel = h("section", { class: "panel" }, h("h2", {}, "Emails to the client"),
-    client
-      ? [h("div", { class: "mail-picks" },
-          mailCard("thanks", "Thank you + next steps", "Thanks them for the shoot and says what happens next.", shoot.sentThanks),
-          mailCard("gallery", "Photos are ready", "The gallery link, how to open it, and a photo from the gallery.", shoot.sentGallery)),
-        h("p", { class: "muted small" }, "Both open with a preview so you can check or change the words first. Set your usual wording in ",
-          h("a", { href: "#/settings" }, "Settings"), ".")]
-      : h("p", { class: "muted" }, "Link this gallery to a client's shoot (on the shoot's page) to email them from here."));
+    h("div", { class: "mail-picks" },
+      mailCard("thanks", "Thank you + next steps", "Thanks them for the shoot and says what happens next.", sentLog.thanks),
+      mailCard("gallery", "Photos are ready", "The gallery link, how to open it, and a photo from the gallery.", sentLog.gallery)),
+    h("p", { class: "muted small" }, "Both open with a preview so you can check or change the words first.",
+      client ? "" : " Not linked to a client, so you type who it goes to.", " Set your usual wording in ",
+      h("a", { href: "#/settings" }, "Settings"), "."));
 
   // ----- layout and colour -----
   const look = lookPanel(code, a);

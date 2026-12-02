@@ -76,6 +76,16 @@ export function clean(doc) {
       out.settings.templates[kind] = Object.fromEntries(Object.entries(TEMPLATE).map(([k, fix]) => [k, fix(t[k])]));
     }
   }
+  // settings.galleryMail[code] = { thanks, gallery }: when the two gallery emails went out, for galleries that
+  // aren't linked to a shoot (linked ones keep this on the shoot).
+  const gm = doc?.settings?.galleryMail;
+  if (gm && typeof gm === "object") {
+    out.settings.galleryMail = {};
+    for (const [code, v] of Object.entries(gm).slice(0, 5000)) {
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,80}$/.test(code) || !v || typeof v !== "object") continue;
+      out.settings.galleryMail[code] = { thanks: str(40)(v.thanks), gallery: str(40)(v.gallery) };
+    }
+  }
   for (const [list, fields] of Object.entries(SCHEMA)) {
     const seen = new Set();
     for (const item of Array.isArray(doc?.[list]) ? doc[list].slice(0, 20000) : []) {

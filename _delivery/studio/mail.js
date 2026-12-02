@@ -57,21 +57,35 @@ function template(kind, c, s, from) {
   return { subject: "", eyebrow: "Speed Of Photography", heading: "", message: `${hi}\n\n`, sign };
 }
 
+// The emails for a gallery with no client or shoot: you type who it goes to, and the name and car come from the
+// gallery's own details ("Alex" and "M3" from client "Alex Smith" and title "Alex Smith's M3").
+async function galleryOnly(code) {
+  const a = await api("GET", `/api/albums/${enc(code)}`);
+  const who = (a.client || "").trim();
+  const title = (a.title || "").trim();
+  const car = who && title.toLowerCase().startsWith(`${who.toLowerCase()}'s `) ? title.slice(who.length + 3).trim()
+    : !who && title && !/^your photos$/i.test(title) ? title : "";
+  return { album: a, client: { id: "", name: who, email: "" }, shoot: { id: "", car, gallery: code } };
+}
+
 export async function composeScreen(q) {
   await crm.load();
-  const c = crm.clientById(q.get("client") || "");
+  const loose = !q.get("client") && q.get("gallery") ? await galleryOnly(q.get("gallery")) : null;
+  const c = loose ? loose.client : crm.clientById(q.get("client") || "");
   if (!c) return show(back("#/clients", "Clients"), h("p", { class: "panel narrow" }, "Pick a client first: open them in Clients and use Send email."));
   const mail = await api("GET", "/api/mail");
-  const shoots = crm.shootsOfClient(c.id);
+  const shoots = loose ? [] : crm.shootsOfClient(c.id);
   // Back to where you came from: the gallery page, the shoot, or the client.
   const fromShoot = crm.shootById(q.get("shoot") || "");
-  const backTo = q.get("back") === "g" && fromShoot?.gallery ? `#/g/${fromShoot.gallery}` : fromShoot ? `#/shoots/${fromShoot.id}` : `#/clients/${c.id}`;
-  const backLabel = q.get("back") === "g" && fromShoot?.gallery ? "Gallery" : fromShoot ? "Shoot" : c.name;
+  const backTo = loose ? `#/g/${enc(loose.shoot.gallery)}`
+    : q.get("back") === "g" && fromShoot?.gallery ? `#/g/${fromShoot.gallery}` : fromShoot ? `#/shoots/${fromShoot.id}` : `#/clients/${c.id}`;
+  const backLabel = loose || (q.get("back") === "g" && fromShoot?.gallery) ? "Gallery" : fromShoot ? "Shoot" : c.name;
   const emails = crm.emailsOf(c);
 
   // ----- who it goes to -----
   const boxes = emails.map((e) => h("label", { class: "check" }, h("input", { type: "checkbox", value: e, checked: true }), ` ${e}`));
-  const extra = h("input", { type: "text", placeholder: "Anyone else? Add emails, separated by commas", spellcheck: "false", autocapitalize: "off" });
+  const extra = h("input", { type: "text", spellcheck: "false", autocapitalize: "off",
+    placeholder: loose ? "Their email (separate more with commas)" : "Anyone else? Add emails, separated by commas" });
   const recipients = () => [...boxes.map((b) => b.firstChild).filter((x) => x.checked).map((x) => x.value),
     ...extra.value.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean)];
 
@@ -107,11 +121,17 @@ export async function composeScreen(q) {
     field("More steps", steps, "Step 2 onwards, one per line. Each gets a blue number."));
   const messageField = field("Message", message, "A blank line starts a new paragraph.");
 
-  const shoot = () => crm.shootById(shootSel.value);
+  const shoot = () => (loose ? loose.shoot : crm.shootById(shootSel.value));
+  // A gallery that opens with a password: the email shows it, if Studio knows it (saved with the shoot) or you type it.
+  const lockedBy = loose ? loose.album.lockedBy : "";
+  const passIn = h("input", { maxlength: "200", autocomplete: "off", spellcheck: "false", autocapitalize: "off", placeholder: "Leave blank to leave it out" });
+  const passField = field("Gallery password", passIn, "Shown in the email so they can open it. Studio doesn't keep passwords for galleries with no shoot.");
+  passIn.addEventListener("input", () => refresh());
   const wording = h("p", { class: "muted small" }, "Change the starting wording of this email in ", h("a", { href: "#/settings" }, "Settings"), ".");
   function fillTypes(want) {
     const s = shoot();
-    const types = TYPES.filter(([k]) => (k === "gallery" ? !!s?.gallery : k === "booking" || k === "thanks" ? !!s : true));
+    const types = TYPES.filter(([k]) => (k === "booking" && loose ? false
+      : k === "gallery" ? !!s?.gallery : k === "booking" || k === "thanks" ? !!s : true));
     typeSel.replaceChildren(...types.map(([v, label]) => h("option", { value: v }, label)));
     typeSel.value = types.some(([k]) => k === want) ? want : types[0][0];
   }
@@ -131,6 +151,7 @@ export async function composeScreen(q) {
       greetNote.textContent = `Goes under "${greeting}". Write whatever you like about the shoot.`;
     }
     galleryBits.hidden = typeSel.value !== "gallery";
+    passField.hidden = !(typeSel.value === "gallery" && lockedBy === "password");
     thanksBits.hidden = !thanks;
     messageField.hidden = thanks;
     wording.hidden = !DEFAULTS[typeSel.value];
@@ -144,7 +165,8 @@ export async function composeScreen(q) {
   const draft = () => {
     const thanks = typeSel.value === "thanks";
     return {
-      clientId: c.id, shootId: shootSel.value, kind: typeSel.value, to: recipients(), subject: subject.value, eyebrow: eyebrow.value,
+      clientId: c.id, shootId: loose ? "" : shootSel.value, gallery: loose ? loose.shoot.gallery : "", name: loose ? c.name : "",
+      galleryPass: loose ? passIn.value.trim() : "", kind: typeSel.value, to: recipients(), subject: subject.value, eyebrow: eyebrow.value,
       heading: heading.value, signature: sign.value, buttonLabel: buttonLabel.value, cover: cover.checked, stepsTitle: stepsTitle.value,
       message: thanks ? `${greeting}\n\n${line.value.trim()}` : message.value,
       steps: thanks ? `${(STEP1[step1.value] || STEP1.week)()}\n${steps.value}` : steps.value,
@@ -201,9 +223,10 @@ export async function composeScreen(q) {
   const sendBtn = h("button", { type: "submit", class: "btn btn-primary" }, "Send email");
   const err = h("p", { class: "form-error", role: "alert", hidden: true });
   const form = h("form", { class: "panel compose-form", autocomplete: "off" },
-    h("h1", {}, "Email ", c.name),
+    h("h1", {}, loose ? `Email about ${loose.album.title || "this gallery"}` : `Email ${c.name}`),
     h("div", { class: "field" }, h("span", {}, "To"),
-      emails.length ? h("div", { class: "to-list" }, boxes) : h("p", { class: "muted small" }, `${c.name} has no email in your records. Add one below, or `, h("a", { href: `#/clients/${c.id}/edit` }, "edit the client"), "."),
+      loose ? null
+        : emails.length ? h("div", { class: "to-list" }, boxes) : h("p", { class: "muted small" }, `${c.name} has no email in your records. Add one below, or `, h("a", { href: `#/clients/${c.id}/edit` }, "edit the client"), "."),
       extra),
     shoots.length ? field("About", shootSel) : null,
     field("Kind of email", typeSel),
@@ -212,6 +235,7 @@ export async function composeScreen(q) {
     messageField,
     thanksBits,
     galleryBits,
+    passField,
     field("Sign-off", sign),
     wording,
     mail.ready
@@ -228,7 +252,9 @@ export async function composeScreen(q) {
     e.preventDefault();
     err.hidden = true;
     const d = draft();
-    if (!d.to.length) { err.textContent = "Pick who it goes to."; err.hidden = false; return; }
+    if (!d.to.length) { err.textContent = loose ? "Type who it goes to." : "Pick who it goes to."; err.hidden = false; extra.focus(); return; }
+    const bad = d.to.filter((x) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+    if (bad.length) { err.textContent = `${bad.join(", ")} ${bad.length > 1 ? "don't" : "doesn't"} look like an email.`; err.hidden = false; extra.focus(); return; }
     if (d.kind === "thanks" && !line.value.trim()) { err.textContent = "Write your line about the shoot first."; err.hidden = false; line.focus(); return; }
     const many = new Set(d.to).size > 1;
     if (!confirm(many ? `Send "${d.subject}" to ${new Set(d.to).size} people? Each gets their own copy, with only their address on it.`
@@ -239,7 +265,8 @@ export async function composeScreen(q) {
       if (coverBusy) await coverBusy; // the sharp cover photo is still being made
       const r = await api("POST", "/api/mail/send", d);
       const missed = (r.failed || []).map((f) => f.to);
-      await crm.logEmail(c.id, d.shootId, `Sent "${r.subject}" to ${r.to.join(", ")}${r.to.length > 1 ? " (each their own copy)" : ""}.` +
+      if (loose) await crm.logGalleryMail(d.gallery, d.kind).catch(() => {});
+      else await crm.logEmail(c.id, d.shootId, `Sent "${r.subject}" to ${r.to.join(", ")}${r.to.length > 1 ? " (each their own copy)" : ""}.` +
         (missed.length ? ` Didn't go through: ${missed.join(", ")}.` : ""), d.kind).catch(() => {});
       if (missed.length) toast(`Sent to ${r.to.length} of ${r.to.length + missed.length}. Gmail refused ${missed.join(", ")}: check the address.`, true);
       else toast(r.to.length > 1 ? `Sent: ${r.to.length} copies, one per person. They're in your Gmail Sent folder too.` : `Sent to ${r.to[0]}. It's in your Gmail Sent folder too.`);

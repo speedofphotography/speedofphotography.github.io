@@ -813,12 +813,16 @@ async function composeMail(b, forPreview) {
   const inline = [];
 
   if (kind === "gallery") {
-    const code = shoot?.gallery;
+    // A shoot's gallery, or (with no client or shoot) the gallery the email was written from.
+    const loose = !shoot && !client && typeof b.gallery === "string" && CODE_RE.test(b.gallery) ? b.gallery : "";
+    const code = shoot?.gallery || loose;
     if (!code) throw Object.assign(new Error("This shoot has no gallery yet."), { status: 400 });
+    if (loose && !(await metaOf(code)).found) throw Object.assign(new Error("There's no gallery with that link."), { status: 404 });
+    const pass = shoot ? shoot.galleryPass : text(b.galleryPass, 200);
     const [meta, { files }] = await Promise.all([metaOf(code), filesOf(code)]);
     mail.button = { label: text(b.buttonLabel, 40) || "View your photos", url: linkFor(code) };
     if (meta.lock?.email) mail.highlight = ["To open it", "Enter your email address"];
-    else if (meta.lock && shoot.galleryPass) mail.highlight = ["Password", shoot.galleryPass];
+    else if (meta.lock && !meta.lock.master && pass) mail.highlight = ["Password", pass];
     mail.details = { title: "Your gallery", rows: [
       ["Gallery", meta.title], ["Shot", longDay(meta.date)], ["Available until", meta.expires ? longDay(meta.expires) : "No end date"],
       ["Link", linkFor(code)],
