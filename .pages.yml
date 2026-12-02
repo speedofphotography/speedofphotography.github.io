@@ -708,6 +708,65 @@ content:
     label: '"How did you hear about me?" choices'
     type: string
     list: true
+- name: prints
+  label: Print shop page
+  type: file
+  path: _data/prints.yml
+  format: yaml
+  fields:
+  - name: shop_url
+    label: Your Pictorem gallery link (the Prints menu link appears once this is filled in)
+    type: string
+  - name: prints
+    label: Prints for sale
+    type: object
+    list: true
+    fields:
+    - name: image
+      label: Photo
+      type: image
+    - name: title
+      label: Title (e.g. the car)
+      type: string
+    - name: link
+      label: Link to this photo on Pictorem (leave blank to open your whole Pictorem gallery)
+      type: string
+    - name: note
+      label: Small note under the title (optional)
+      type: string
+  - name: nav_label
+    label: Menu & footer link text
+    type: string
+  - name: seo_title
+    label: Browser tab / Google title
+    type: string
+  - name: seo_description
+    label: Google description
+    type: text
+  - name: banner
+    label: Banner photo at the top (optional)
+    type: image
+  - name: eyebrow
+    label: Small label above the title
+    type: string
+  - name: heading
+    label: Page title
+    type: string
+  - name: intro
+    label: Intro text
+    type: text
+  - name: shop_button
+    label: Button that opens your whole Pictorem gallery
+    type: string
+  - name: card_button
+    label: Link text on each print
+    type: string
+  - name: fulfilment_note
+    label: Small print at the bottom (who prints and ships)
+    type: text
+  - name: coming_soon
+    label: Text shown before the shop link is filled in
+    type: text
 - name: utmedia
   label: UTMedia page
   type: file

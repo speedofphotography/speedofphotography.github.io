@@ -4,6 +4,9 @@
 {%- if page.content_key %}{% assign pc = c[page.content_key] %}{% elsif page.data_file %}{% assign pc = site.data[page.data_file] %}{% endif -%}
 {%- assign utm_label = site.data.utmedia.nav_label | default: "UTMedia" -%}
 {%- assign book_label = nav.book | default: c.hero.primary_button | default: "Book a shoot" -%}
+{%- comment %} The Prints link shows once the Pictorem shop link is filled in (Pages CMS > Print shop page). {% endcomment -%}
+{%- assign prints_label = site.data.prints.nav_label | default: "Prints" -%}
+{%- assign prints_on = false -%}{%- if site.data.prints.shop_url contains "https://" %}{% assign prints_on = true %}{% endif -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -56,7 +59,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ base }}/style.css?v=27">
+  <link rel="stylesheet" href="{{ base }}/style.css?v=28">
   {%- if page.noindex %}
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
@@ -82,6 +85,9 @@
       <ul id="nav-links" class="nav-links">
         <li><a href="{{ base }}/#about">{{ nav.about | default: "About" | escape }}</a></li>
         <li><a href="{{ base }}/portfolio/"{% if page.url == "/portfolio/" %} aria-current="page"{% endif %}>{{ nav.portfolio | default: "Portfolio" | escape }}</a></li>
+        {%- if prints_on %}
+        <li><a href="{{ base }}/prints/"{% if page.url == "/prints/" %} aria-current="page"{% endif %}>{{ prints_label | escape }}</a></li>
+        {%- endif %}
         <li><a href="{{ base }}/utmedia/"{% if page.url == "/utmedia/" %} aria-current="page"{% endif %}>{{ utm_label | escape }}</a></li>
         <li><a href="{{ base }}/packages/" class="nav-cta"{% if page.url == "/packages/" %} aria-current="page"{% endif %}>{{ book_label | escape }}</a></li>
       </ul>
@@ -101,6 +107,9 @@
         <li><a href="{{ base }}/#about">{{ nav.about | default: "About" | escape }}</a></li>
         <li><a href="{{ base }}/portfolio/">{{ nav.portfolio | default: "Portfolio" | escape }}</a></li>
         <li><a href="{{ base }}/#services">{{ nav.services | default: "Services" | escape }}</a></li>
+        {%- if prints_on %}
+        <li><a href="{{ base }}/prints/">{{ prints_label | escape }}</a></li>
+        {%- endif %}
         <li><a href="{{ base }}/utmedia/">{{ utm_label | escape }}</a></li>
         <li><a href="{{ base }}/packages/">{{ book_label | escape }}</a></li>
         <li><a href="{{ c.contact.instagram_url | escape }}" target="_blank" rel="noopener">{{ nav.instagram | default: "Instagram" | escape }}</a></li>

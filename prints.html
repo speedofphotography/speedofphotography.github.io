@@ -1,0 +1,60 @@
+---
+layout: default
+title: Prints
+data_file: prints
+permalink: /prints/
+# Text, photos and Pictorem links come from _data/prints.yml (edit it in Pages CMS under "Print shop page").
+# Checkout happens on Pictorem: each print links to its page in the Pictorem gallery, and the big button opens the
+# whole gallery. A free Pictorem account can't be embedded, so the site links out instead.
+---
+{%- assign base = site.baseurl -%}
+{%- assign pr = site.data.prints -%}
+{%- assign shop = pr.shop_url | strip -%}
+{%- unless shop contains "https://" %}{% assign shop = "" %}{% endunless -%}
+    <section class="page-hero{% if pr.banner and pr.banner != "" %} has-banner{% endif %}"{% if pr.banner and pr.banner != "" %} style="--banner:url('{{ base }}{{ pr.banner }}')"{% endif %}>
+      <div class="page-hero-inner">
+        <p class="eyebrow">{{ pr.eyebrow | default: "Print shop" | escape }}</p>
+        <h1>{{ pr.heading | default: "Prints" | escape }}</h1>
+        {%- if pr.intro and pr.intro != "" %}
+        <p class="section-sub">{{ pr.intro | escape }}</p>
+        {%- endif %}
+        {%- if shop != "" %}
+        <div class="hero-actions print-hero-actions">
+          <a href="{{ shop | escape }}" class="btn btn-primary" target="_blank" rel="noopener">{{ pr.shop_button | default: "Browse the full print shop" | escape }} <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        {%- endif %}
+      </div>
+    </section>
+
+    <section class="section prints-section" aria-label="Prints">
+      {%- assign shown = 0 %}
+      <div class="prints">
+        {%- for p in pr.prints %}
+        {%- comment %} Photos by other photographers (images/credited/) are never for sale here. {% endcomment %}
+        {%- unless p.image and p.image != "" %}{% continue %}{% endunless %}
+        {%- if p.image contains "/credited/" %}{% continue %}{% endif %}
+        {%- assign link = p.link | strip %}
+        {%- unless link contains "https://" %}{% assign link = shop %}{% endunless %}
+        {%- if link == "" %}{% continue %}{% endif %}
+        {%- assign shown = shown | plus: 1 %}
+        <a class="print-card" href="{{ link | escape }}" target="_blank" rel="noopener">
+          <span class="print-frame"><img src="{{ base }}{{ p.image }}" alt="{{ p.title | default: 'Print' | escape }}" loading="lazy" decoding="async"></span>
+          <span class="print-info">
+            <strong>{{ p.title | escape }}</strong>
+            {%- if p.note and p.note != "" %}<small>{{ p.note | escape }}</small>{% endif %}
+            <span class="print-cta">{{ pr.card_button | default: "Order a print" | escape }} <span aria-hidden="true">&rarr;</span></span>
+          </span>
+        </a>
+        {%- endfor %}
+      </div>
+      {%- if shown == 0 and shop == "" %}
+      <p class="section-sub prints-soon">{{ pr.coming_soon | default: "The print shop is opening soon." | escape }}</p>
+      {%- endif %}
+      {%- if shop != "" and shown > 0 %}
+      <p class="prints-more"><a href="{{ shop | escape }}" class="btn btn-ghost" target="_blank" rel="noopener">{{ pr.shop_button | default: "Browse the full print shop" | escape }} <span aria-hidden="true">&rarr;</span></a></p>
+      {%- endif %}
+      {%- assign open = false %}{% if shop != "" or shown > 0 %}{% assign open = true %}{% endif %}
+      {%- if pr.fulfilment_note and pr.fulfilment_note != "" and open %}
+      <p class="prints-note">{{ pr.fulfilment_note | escape }}</p>
+      {%- endif %}
+    </section>
