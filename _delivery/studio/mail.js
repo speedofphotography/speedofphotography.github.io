@@ -19,7 +19,8 @@ export const DEFAULTS = {
   gallery: {
     subject: "Your photos are ready", eyebrow: "Your gallery", heading: "Your photos are ready",
     message: "Hi {name},\n\nThanks again for the shoot with your {car}. Your edited photos are ready to view and download.\n\n" +
-      "Open your gallery with the button below. You can save single photos or download everything at once.",
+      "Open your gallery with the button below. You can save single photos or download everything at once.\n\n" +
+      "If you'd like any of these printed, I can make that happen on canvas, metal, acrylic or fine art paper. Just reply to this email and we'll sort it out.",
     stepsTitle: "", steps: "", sign: "Thanks,\nJaxon",
   },
 };
