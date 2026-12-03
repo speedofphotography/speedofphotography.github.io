@@ -56,6 +56,7 @@ permalink: /portfolio/
 
       <div class="pf-all" id="all">
       <h2 class="pf-title">{{ tabs.other_tab | default: "All photos" | escape }}</h2>
+      {%- comment %} No Events filter here (removed at the owner's request); event photos still show under All. {% endcomment %}
       <div class="filters" role="tablist" aria-label="Filter photos">
         <button class="filter is-active" data-filter="all" role="tab" aria-selected="true">{{ c.filters.all | default: "All" | escape }}</button>
         {%- if rolling_photos.size > 0 %}
@@ -66,8 +67,6 @@ permalink: /portfolio/
         <button class="filter" data-filter="static" role="tab" aria-selected="false">{{ c.filters.static | default: "Static" | escape }}</button>
         {%- endif %}{% if used_cats contains "details" %}
         <button class="filter" data-filter="details" role="tab" aria-selected="false">{{ c.filters.details | default: "Details" | escape }}</button>
-        {%- endif %}{% if used_cats contains "events" %}
-        <button class="filter" data-filter="events" role="tab" aria-selected="false">{{ c.filters.events | default: "Events" | escape }}</button>
         {%- endif %}
       </div>
       <div class="gallery masonry">
