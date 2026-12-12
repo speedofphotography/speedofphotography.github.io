@@ -256,6 +256,8 @@ async function albumScreen(code) {
         details.requestSubmit();
       } }, label)),
       h("button", { type: "button", class: "btn btn-line small", onclick: () => { details.elements.expires.value = ""; details.requestSubmit(); } }, "No end date")),
+    field("Description (optional)", h("textarea", { name: "description", rows: "4", maxlength: "4000" }, a.description || ""),
+      "Clients see this under the title. Leave it blank to show nothing."),
     field("Note to the client", h("textarea", { name: "message", rows: "3", maxlength: "2000" }, a.message || "")),
     h("div", { class: "row" },
       h("button", { type: "submit", class: "btn btn-primary" }, "Save details"),

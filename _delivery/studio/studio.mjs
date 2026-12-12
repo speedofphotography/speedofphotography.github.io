@@ -223,10 +223,12 @@ function makeCode(client, car) {
 function cleanMeta(body) {
   const meta = {};
   const title = text(body.title, 120), client = text(body.client, 120), message = text(body.message, 2000);
+  const description = text(body.description, 4000);
   const date = text(body.date, 10), expires = text(body.expires, 10);
   if (title) meta.title = title;
   if (client) meta.client = client;
   if (DATE_RE.test(date)) meta.date = date;
+  if (description) meta.description = description;
   if (message) meta.message = message;
   if (DATE_RE.test(expires)) meta.expires = expires;
   return Object.assign(meta, cleanLook(body)); // layout, order and background colour, if any

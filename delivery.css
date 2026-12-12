@@ -6,6 +6,7 @@
 .delivery-hero { padding-bottom: 8px; }
 .delivery-meta { max-width: none; }
 .delivery-expires { font-size: 0.9rem; }
+.delivery-description { max-width: 640px; margin: 20px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .delivery-message {
   max-width: 640px;
   margin: 20px 0 0;

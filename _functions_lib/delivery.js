@@ -82,6 +82,7 @@ export async function readMeta(bucket, code) {
     title: text(raw.title, 120),
     client: text(raw.client, 120),
     date: text(raw.date, 40),
+    description: text(raw.description, 4000),
     message: text(raw.message, 2000),
     expires: text(raw.expires, 40),
     lock: lockOf(raw.access),

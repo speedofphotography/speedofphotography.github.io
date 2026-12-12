@@ -71,6 +71,7 @@ Pictures\SOP Deliveries\                  R2 bucket "sop-deliveries"  (not set u
 | `title` | `"Marcus's GT3 RS"` | The big heading. Without it, the heading is "Your photos". |
 | `client` | `"Marcus"` | In the line under the heading. |
 | `date` | `"2026-11-10"` | "November 10, 2026" under the heading. |
+| `description` | `"Sunset shoot at the salt flats."` | Optional text under the title. Line breaks are kept. |
 | `message` | `"Thanks for a great shoot!"` | A short note above the photos. Line breaks are kept. |
 | `expires` | `"2027-02-01"` | "Available to download until…". After that day the link says the gallery has expired. |
 

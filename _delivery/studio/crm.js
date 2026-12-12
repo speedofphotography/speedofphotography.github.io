@@ -712,6 +712,8 @@ export async function galleryForm(q, { createGallery, lengthField }) {
     field("Shoot date", dateInput),
     length.el,
     pass.el,
+    field("Description (optional)", h("textarea", { name: "description", rows: "4", maxlength: "4000" }),
+      "Clients see this under the title. Leave it blank to show nothing."),
     field("Note to the client", h("textarea", { name: "message", rows: "3", maxlength: "2000" },
       "Thanks for a great shoot! Let me know if you'd like any extra edits.")),
     h("button", { type: "submit", class: "btn btn-primary" }, "Create gallery")),
@@ -724,7 +726,7 @@ export async function galleryForm(q, { createGallery, lengthField }) {
       || (c ? (car ? `${c.name}'s ${car}` : `${c.name}'s photos`) : car || "Your photos");
     const code = await createGallery({
       clientId: c ? c.id : "", client: c ? c.name : "", car, date, expires: length.end(),
-      title, message: String(d.get("message") || ""), lock: lock.how, emails: lock.emails, password: lock.password,
+      title, description: String(d.get("description") || ""), message: String(d.get("message") || ""), lock: lock.how, emails: lock.emails, password: lock.password,
     });
     if (!c || shootSel.value === "none") { // not linked to anyone in your records
       if (lock.how === "password") toast(`Gallery made. Its password is ${lock.password}. It isn't saved anywhere, so note it now.`);

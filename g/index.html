@@ -6,10 +6,10 @@ noindex: true
 no_fx: true
 styles:
   - "/gallery-layouts.css?v=2"
-  - "/delivery.css?v=6"
+  - "/delivery.css?v=7"
 scripts:
   - "/gallery-layouts.js?v=3"
-  - "/delivery.js?v=12"
+  - "/delivery.js?v=13"
 # Client photo delivery. Every gallery link (/g/<code>/) shows this page; delivery.js loads the photos.
 # How galleries are set up is explained in the comment at the top of delivery.js.
 ---
@@ -19,6 +19,7 @@ scripts:
         <p class="eyebrow" data-d="eyebrow">Client gallery</p>
         <h1 data-d="title">Your photos</h1>
         <p class="section-sub delivery-meta" data-d="meta"></p>
+        <p class="delivery-description" data-d="description" hidden></p>
         <p class="delivery-message" data-d="message" hidden></p>
 
         <form class="delivery-open" data-d="open" hidden>

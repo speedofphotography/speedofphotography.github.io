@@ -14,7 +14,7 @@ const root = document.getElementById("delivery");
 if (!root) return;
 const $ = (name) => document.querySelector(`[data-d="${name}"]`);
 const els = {
-  title: $("title"), meta: $("meta"), message: $("message"), open: $("open"), actions: $("actions"),
+  title: $("title"), meta: $("meta"), description: $("description"), message: $("message"), open: $("open"), actions: $("actions"),
   zip: $("zip"), zipStatus: $("zip-status"), state: $("state"), grid: $("grid"), help: $("help"), lb: $("lightbox"),
   unlock: $("unlock"), unlockError: $("unlock-error"), unlockLabel: $("unlock-label"), stage: $("stage"), peek: $("peek"),
 };
@@ -208,6 +208,7 @@ function render(g) {
   if (g.date) meta.push(fmtDate(g.date));
   if (files.length) meta.push([photos && plural(photos, "photo"), others && plural(others, "file")].filter(Boolean).join(" + "));
   els.meta.textContent = meta.join(" · ");
+  if (g.description) { els.description.textContent = g.description; els.description.hidden = false; }
   if (g.message) { els.message.textContent = g.message; els.message.hidden = false; }
   if (g.expires) {
     const note = document.createElement("span");
