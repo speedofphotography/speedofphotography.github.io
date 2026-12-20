@@ -121,9 +121,11 @@ h1, h2, h3 {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.logo img { height: 60px; width: auto; }
+.logo img { height: auto; width: min(380px, 80vw); }
 /* Logo fills the header with an even 10px gap above and below */
-.site-header .logo img { height: calc(var(--header-h) - 20px); max-width: 45vw; object-fit: contain; }
+.site-header .logo img { height: auto; max-height: calc(var(--header-h) - 20px); width: 33vw; max-width: 475px; object-fit: contain; }
+@media (max-width: 1000px) { .site-header .logo img { width: 25vw; } }
+@media (max-width: 760px) { .site-header .logo img { width: 62vw; } }
 .logo em { font-style: italic; color: var(--accent); }
 .logo-mark {
   width: 26px;
@@ -148,7 +150,7 @@ h1, h2, h3 {
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
-.nav-links a { position: relative; transition: color 0.2s; }
+.nav-links a { position: relative; transition: color 0.2s; white-space: nowrap; }
 .nav-links a:not(.nav-cta):hover { color: var(--accent); }
 .nav-cta {
   padding: 8px 18px;

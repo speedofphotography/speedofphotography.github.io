@@ -84,7 +84,7 @@ ${preview ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;
 <tr><td align="center" class="wrap" style="padding:36px 20px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
     <tr><td style="padding:0 0 30px;border-bottom:1px solid ${C.line};">
-      <a href="${SITE}/" style="text-decoration:none;"><img src="${SITE}/images/logo-small.png" width="170" alt="Speed Of Photography" style="display:block;width:170px;height:auto;border:0;"></a>
+      <a href="${SITE}/" style="text-decoration:none;"><img src="${SITE}/images/logo-small.png" width="300" alt="Speed Of Photography" style="display:block;width:300px;max-width:100%;height:auto;border:0;"></a>
     </td></tr>
     <tr><td style="padding:34px 0 0;">
       ${mail.eyebrow ? eyebrow(mail.eyebrow) : ""}
