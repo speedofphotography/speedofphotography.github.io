@@ -84,7 +84,7 @@ permalink: /packages/
       </div>
       <div class="locations-scroller">
       <button type="button" class="locations-arrow prev" aria-label="Scroll locations left" hidden>&#8249;</button>
-      <div class="locations" tabindex="0" aria-label="Recommended locations, scroll sideways for more">
+      <div class="locations" tabindex="0" role="group" aria-label="Recommended locations, scroll sideways for more">
         {%- for pl in lc.places %}
         {%- if pl.name and pl.name != "" %}
         <article class="location">
@@ -278,7 +278,7 @@ permalink: /packages/
         <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" class="btn btn-primary field-full" data-label="{{ c.contact.button | escape }}">{{ c.contact.button | escape }}</button>
         <p id="form-status" class="form-status field-full" role="status" aria-live="polite"></p>
-        <p class="form-privacy field-full">{{ site.data.privacy.form_note | default: "What you send is only used as described in the" | escape }} <a href="{{ site.baseurl }}/privacy/">privacy policy</a>.</p>
+        <p class="form-privacy field-full">{% if bf.request_note and bf.request_note != "" %}{{ bf.request_note | escape }} {% endif %}{{ site.data.privacy.form_note | default: "What you send is only used as described in the" | escape }} <a href="{{ site.baseurl }}/privacy/">privacy policy</a>.</p>
       </form>
       </div>
     </section>

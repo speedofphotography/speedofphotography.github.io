@@ -37,7 +37,7 @@ permalink: /portfolio/
         <h2 class="pf-title">{{ pane_title | escape }}</h2>
         <div class="locations-scroller reel-scroller">
           <button type="button" class="locations-arrow prev" aria-label="Scroll photos left" hidden>&#8249;</button>
-          <div class="reel" data-group-by-car tabindex="0" aria-label="{{ pane_title | escape }} photos, scroll sideways for more">
+          <div class="reel" data-group-by-car tabindex="0" role="group" aria-label="{{ pane_title | escape }} photos, scroll sideways for more">
             {%- for p in pane_photos %}
             {%- comment %} Photos by other photographers (images/credited/) must never appear in the gallery or portfolio. {% endcomment %}
             {%- if p.image contains "/credited/" %}{% continue %}{% endif %}
@@ -45,7 +45,7 @@ permalink: /portfolio/
             {%- assign caption = p.caption %}
             {%- assign home_match = home_photos | where: "image", p.image | first %}
             {%- if home_match and home_match.caption and home_match.caption != "" %}{% assign caption = home_match.caption %}{% endif %}
-            <figure class="shot reel-shot" data-cat="{{ p.category | escape }}" data-src="{{ base }}{{ p.image }}" style="--img:url('{{ base }}{{ p.image }}');--r:{% if p.size == 'tall' %}2/3{% else %}3/2{% endif %}"><figcaption>{{ caption | escape }}</figcaption></figure>
+            <figure class="shot reel-shot" data-cat="{{ p.category | escape }}" role="img" aria-label="{{ caption | default: "Car photo" | escape }}" data-src="{{ base }}{{ p.image }}" style="--img:url('{{ base }}{{ p.image }}');--r:{% if p.size == 'tall' %}2/3{% else %}3/2{% endif %}"><figcaption>{{ caption | escape }}</figcaption></figure>
             {%- endfor %}
           </div>
           <button type="button" class="locations-arrow next" aria-label="Scroll photos right" hidden>&#8250;</button>
@@ -57,16 +57,16 @@ permalink: /portfolio/
       <div class="pf-all" id="all">
       <h2 class="pf-title">{{ tabs.other_tab | default: "All photos" | escape }}</h2>
       {%- comment %} No Events filter here (removed at the owner's request); event photos still show under All. {% endcomment %}
-      <div class="filters" role="tablist" aria-label="Filter photos">
-        <button class="filter is-active" data-filter="all" role="tab" aria-selected="true">{{ c.filters.all | default: "All" | escape }}</button>
+      <div class="filters" role="group" aria-label="Filter photos">
+        <button class="filter is-active" data-filter="all" aria-pressed="true">{{ c.filters.all | default: "All" | escape }}</button>
         {%- if rolling_photos.size > 0 %}
-        <button class="filter" data-filter="rolling" role="tab" aria-selected="false">{{ tabs.rolling_tab | default: "Rolling" | escape }}</button>
+        <button class="filter" data-filter="rolling" aria-pressed="false">{{ tabs.rolling_tab | default: "Rolling" | escape }}</button>
         {%- endif %}{% if interior_photos.size > 0 %}
-        <button class="filter" data-filter="interior" role="tab" aria-selected="false">{{ tabs.interior_tab | default: "Interiors" | escape }}</button>
+        <button class="filter" data-filter="interior" aria-pressed="false">{{ tabs.interior_tab | default: "Interiors" | escape }}</button>
         {%- endif %}{% if used_cats contains "static" %}
-        <button class="filter" data-filter="static" role="tab" aria-selected="false">{{ c.filters.static | default: "Static" | escape }}</button>
+        <button class="filter" data-filter="static" aria-pressed="false">{{ c.filters.static | default: "Static" | escape }}</button>
         {%- endif %}{% if used_cats contains "details" %}
-        <button class="filter" data-filter="details" role="tab" aria-selected="false">{{ c.filters.details | default: "Details" | escape }}</button>
+        <button class="filter" data-filter="details" aria-pressed="false">{{ c.filters.details | default: "Details" | escape }}</button>
         {%- endif %}
       </div>
       <div class="gallery masonry">
@@ -79,7 +79,7 @@ permalink: /portfolio/
           {%- assign home_match = home_photos | where: "image", p.image | first %}
           {%- if home_match and home_match.caption and home_match.caption != "" %}{% assign caption = home_match.caption %}{% endif %}
         {%- endif %}
-        <figure class="shot{% if p.size == 'wide' %} wide{% elsif p.size == 'tall' %} tall{% endif %}" data-cat="{{ p.category | escape }}"{% if p.image and p.image != "" %} data-src="{{ base }}{{ p.image }}" style="--img:url('{{ base }}{{ p.image }}')"{% endif %}><figcaption>{{ caption | escape }}</figcaption></figure>
+        <figure class="shot{% if p.size == 'wide' %} wide{% elsif p.size == 'tall' %} tall{% endif %}" data-cat="{{ p.category | escape }}" role="img" aria-label="{{ caption | default: "Car photo" | escape }}"{% if p.image and p.image != "" %} data-src="{{ base }}{{ p.image }}" style="--img:url('{{ base }}{{ p.image }}')"{% endif %}><figcaption>{{ caption | escape }}</figcaption></figure>
         {%- endfor %}
       </div>
       </div>
@@ -89,7 +89,7 @@ permalink: /portfolio/
       </div>
     </section>
 
-  <div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
     <button class="lightbox-close" aria-label="Close">&times;</button>
     <button class="lightbox-prev" aria-label="Previous photo">&#8249;</button>
     <div class="lightbox-img" role="img"></div>

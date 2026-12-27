@@ -26,7 +26,7 @@ layout: default
 
     <section id="about" class="section about">
       {%- if c.about.photo and c.about.photo != "" %}
-      <img class="about-photo" src="{{ base }}{{ c.about.photo }}" alt="The photographer behind {{ c.business_name | escape }}" loading="lazy">
+      <img class="about-photo" src="{{ base }}{{ c.about.photo }}" alt="{{ c.about.photo_alt | default: "The photographer behind Speed Of Photography" | escape }}" loading="lazy">
       {%- endif %}
       <div class="about-text">
         <p class="eyebrow">{{ c.about.eyebrow | escape }}</p>
@@ -74,24 +74,24 @@ layout: default
         <p class="eyebrow">{{ c.gallery.eyebrow | escape }}</p>
         <h2>{{ c.gallery.heading | escape }}</h2>
       </div>
-      <div class="filters" role="tablist" aria-label="Filter gallery">
-        <button class="filter is-active" data-filter="all" role="tab" aria-selected="true">{{ c.filters.all | default: "All" | escape }}</button>
+      <div class="filters" role="group" aria-label="Filter gallery">
+        <button class="filter is-active" data-filter="all" aria-pressed="true">{{ c.filters.all | default: "All" | escape }}</button>
         {%- assign used_cats = site.data.gallery_photos.photos | map: "category" %}
         {%- if used_cats contains "rolling" %}
-        <button class="filter" data-filter="rolling" role="tab" aria-selected="false">{{ c.filters.rolling | default: "Rolling" | escape }}</button>
+        <button class="filter" data-filter="rolling" aria-pressed="false">{{ c.filters.rolling | default: "Rolling" | escape }}</button>
         {%- endif %}{% if used_cats contains "static" %}
-        <button class="filter" data-filter="static" role="tab" aria-selected="false">{{ c.filters.static | default: "Static" | escape }}</button>
+        <button class="filter" data-filter="static" aria-pressed="false">{{ c.filters.static | default: "Static" | escape }}</button>
         {%- endif %}{% if used_cats contains "details" %}
-        <button class="filter" data-filter="details" role="tab" aria-selected="false">{{ c.filters.details | default: "Details" | escape }}</button>
+        <button class="filter" data-filter="details" aria-pressed="false">{{ c.filters.details | default: "Details" | escape }}</button>
         {%- endif %}{% if used_cats contains "events" %}
-        <button class="filter" data-filter="events" role="tab" aria-selected="false">{{ c.filters.events | default: "Events" | escape }}</button>
+        <button class="filter" data-filter="events" aria-pressed="false">{{ c.filters.events | default: "Events" | escape }}</button>
         {%- endif %}
       </div>
       <div class="gallery">
         {%- for p in site.data.gallery_photos.photos %}
         {%- comment %} Photos by other photographers (images/credited/) must never appear in the gallery or portfolio. {% endcomment %}
         {%- if p.image contains "/credited/" %}{% continue %}{% endif %}
-        <figure class="shot{% if p.size == 'wide' %} wide{% elsif p.size == 'tall' %} tall{% endif %}" data-cat="{{ p.category | escape }}"{% if p.image and p.image != "" %} style="--img:url('{{ base }}{{ p.image }}')"{% endif %}><figcaption>{{ p.caption | escape }}</figcaption></figure>
+        <figure class="shot{% if p.size == 'wide' %} wide{% elsif p.size == 'tall' %} tall{% endif %}" data-cat="{{ p.category | escape }}" role="img" aria-label="{{ p.caption | default: "Car photo" | escape }}"{% if p.image and p.image != "" %} style="--img:url('{{ base }}{{ p.image }}')"{% endif %}><figcaption>{{ p.caption | escape }}</figcaption></figure>
         {%- endfor %}
       </div>
       <div class="section-cta">
@@ -117,7 +117,7 @@ layout: default
     </section>
 
 
-  <div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
     <button class="lightbox-close" aria-label="Close">&times;</button>
     <button class="lightbox-prev" aria-label="Previous photo">&#8249;</button>
     <div class="lightbox-img" role="img"></div>

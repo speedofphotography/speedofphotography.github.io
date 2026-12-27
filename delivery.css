@@ -33,7 +33,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
-.delivery-open input:focus { outline: none; border-color: var(--accent); }
+.delivery-open input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 /* Show / hide the password: an eye button inside the box. */
 .delivery-pass { position: relative; flex: 1; min-width: 0; display: flex; }
 .delivery-pass input { width: 100%; padding-right: 50px; }

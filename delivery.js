@@ -288,6 +288,7 @@ function buildGrid() {
     const open = () => (f.kind === "file" ? dl.click() : openLightbox(i));
     tile.addEventListener("click", open);
     tile.addEventListener("keydown", (e) => {
+      if (e.target !== tile) return; // the download button inside handles its own keys
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
     });
     tiles.push(tile);
@@ -413,6 +414,12 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeLightbox();
   if (e.key === "ArrowLeft") show(pos - 1);
   if (e.key === "ArrowRight") show(pos + 1);
+  if (e.key === "Tab") { // keep the keyboard inside the viewer while it's open
+    const stops = [...lb.querySelectorAll("button, a[href], video")].filter((el) => el.offsetParent !== null || el.getClientRects().length);
+    const first = stops[0], last = stops[stops.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
 });
 let touchX = null;
 lb.addEventListener("touchstart", (e) => { touchX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });

@@ -89,12 +89,12 @@ permalink: /utmedia/
       </div>
       <div class="gallery">
         {%- for p in shared %}
-        <figure class="shot{% if p.size == 'wide' %} wide{% elsif p.size == 'tall' %} tall{% endif %}" data-cat="all"{% if p.image and p.image != "" %} style="--img:url('{{ base }}{{ p.image }}')"{% endif %}><figcaption>{{ p.caption | escape }}{% if p.photographer and p.photographer != "" %} &middot; {{ p.photographer | escape }}{% endif %}</figcaption></figure>
+        <figure class="shot{% if p.size == 'wide' %} wide{% elsif p.size == 'tall' %} tall{% endif %}" data-cat="all" role="img" aria-label="{{ p.caption | default: "Community photo" | escape }}"{% if p.image and p.image != "" %} style="--img:url('{{ base }}{{ p.image }}')"{% endif %}><figcaption>{{ p.caption | escape }}{% if p.photographer and p.photographer != "" %} &middot; {{ p.photographer | escape }}{% endif %}</figcaption></figure>
         {%- endfor %}
       </div>
     </section>
 
-  <div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
     <button class="lightbox-close" aria-label="Close">&times;</button>
     <button class="lightbox-prev" aria-label="Previous photo">&#8249;</button>
     <div class="lightbox-img" role="img"></div>

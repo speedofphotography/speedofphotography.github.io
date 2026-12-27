@@ -1,5 +1,6 @@
 # Extra boxes on the booking form (Packages page). The other labels are under Contact in the main content file.
 # Each answer also fills in the matching box in SOP Studio's client records.
+request_note: This is a request, not a confirmed booking.
 phone_label: Phone (optional)
 instagram_label: Instagram (optional)
 instagram_placeholder: "@yourhandle"
@@ -9,7 +10,7 @@ location_choose: Choose a spot
 location_other: Somewhere else (I'll type it)
 location_placeholder: Name or address of the spot
 location_unsure: I don't know yet
-source_label: How did you hear about me?
+source_label: How did you hear about me? (optional)
 sources:
 - Instagram
 - Google or the website

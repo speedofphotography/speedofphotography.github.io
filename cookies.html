@@ -1,0 +1,59 @@
+---
+layout: default
+title: Cookie policy
+data_file: cookies
+permalink: /cookies/
+# All the text comes from _data/cookies.yml (edit it in Pages CMS under "Cookie policy").
+# privacy.html, terms.html and cookies.html are the same page apart from these lines: change all three together.
+---
+{%- assign pv = site.data[page.data_file] -%}
+{%- assign biz = site.data.business -%}
+{%- assign base = site.baseurl -%}
+{%- assign email = site.data.content.contact.email -%}
+    <section class="page-hero">
+      <div class="page-hero-inner">
+        <p class="eyebrow">{{ pv.eyebrow | default: "The fine print" | escape }}</p>
+        <h1>{{ pv.heading | default: page.title | escape }}</h1>
+        {%- if pv.updated and pv.updated != "" %}
+        <p class="policy-updated">Last updated {{ pv.updated | escape }}</p>
+        {%- endif %}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="policy">
+        {%- if pv.intro and pv.intro != "" %}
+        <p class="policy-intro">{{ pv.intro | escape }}</p>
+        {%- endif %}
+        {%- for s in pv.sections %}
+        <h2>{{ s.heading | escape }}</h2>
+        {%- if s.text and s.text != "" %}
+        <p class="policy-text">{{ s.text | escape }}</p>
+        {%- endif %}
+        {%- if s.points and s.points.size > 0 %}
+        <ul>
+          {%- for p in s.points %}
+          <li>{{ p | escape }}</li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+        {%- if s.after and s.after != "" %}
+        <p class="policy-text">{{ s.after | escape }}</p>
+        {%- endif %}
+        {%- endfor %}
+        <h2>{{ pv.contact_heading | default: "Questions or requests" | escape }}</h2>
+        <p>{{ pv.contact_text | default: "Email me at" | escape }} <a href="mailto:{{ email | escape }}">{{ email | escape }}</a>.</p>
+        <p class="policy-business">
+          <strong>{{ biz.legal_name | default: site.data.content.business_name | escape }}</strong>
+          {%- if biz.what and biz.what != "" %}<br>{{ biz.what | escape }}{% endif %}
+          {%- if biz.area and biz.area != "" %}<br>{{ biz.area | escape }}{% endif %}
+          {%- if biz.address and biz.address != "" %}<br>{{ biz.address | escape }}{% endif %}
+          {%- if biz.phone and biz.phone != "" %}<br>{{ biz.phone | escape }}{% endif %}
+        </p>
+        <p class="policy-more">See also:
+          {%- if page.data_file != "privacy" %} <a href="{{ base }}/privacy/">{{ site.data.privacy.nav_label | escape }}</a>{% endif %}
+          {%- if page.data_file != "terms" %} <a href="{{ base }}/terms/">{{ site.data.terms.nav_label | escape }}</a>{% endif %}
+          {%- if page.data_file != "cookies" %} <a href="{{ base }}/cookies/">{{ site.data.cookies.nav_label | escape }}</a>{% endif %}
+        </p>
+      </div>
+    </section>

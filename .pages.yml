@@ -193,6 +193,9 @@ content:
     - name: photo
       label: Photo of you
       type: image
+    - name: photo_alt
+      label: Description of the photo (read aloud to blind visitors)
+      type: string
     - name: eyebrow
       label: Small label
       type: string
@@ -674,6 +677,9 @@ content:
   path: _data/booking_form.yml
   format: yaml
   fields:
+  - name: request_note
+    label: Short note under the Send button
+    type: string
   - name: phone_label
     label: Phone label
     type: string
@@ -800,6 +806,138 @@ content:
     type: text
   - name: form_note
     label: Line under the site's forms (the words 'privacy policy' and a link are added after it)
+    type: string
+- name: terms
+  label: Terms of service
+  type: file
+  path: _data/terms.yml
+  format: yaml
+  fields:
+  - name: updated
+    label: Last updated (change this whenever you change this page)
+    type: string
+  - name: nav_label
+    label: Footer link text
+    type: string
+  - name: seo_title
+    label: Browser tab / Google title
+    type: string
+  - name: seo_description
+    label: Google description
+    type: text
+  - name: eyebrow
+    label: Small label above the title
+    type: string
+  - name: heading
+    label: Page title
+    type: string
+  - name: intro
+    label: Opening paragraph
+    type: text
+  - name: sections
+    label: Sections
+    type: object
+    list: true
+    fields:
+    - name: heading
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+    - name: points
+      label: Bullet points (optional)
+      type: text
+      list: true
+    - name: after
+      label: Text after the bullet points (optional)
+      type: text
+  - name: contact_heading
+    label: Contact section heading
+    type: string
+  - name: contact_text
+    label: Contact section text (your email is added after it)
+    type: text
+- name: cookies
+  label: Cookie policy
+  type: file
+  path: _data/cookies.yml
+  format: yaml
+  fields:
+  - name: updated
+    label: Last updated (change this whenever you change this page)
+    type: string
+  - name: nav_label
+    label: Footer link text
+    type: string
+  - name: seo_title
+    label: Browser tab / Google title
+    type: string
+  - name: seo_description
+    label: Google description
+    type: text
+  - name: eyebrow
+    label: Small label above the title
+    type: string
+  - name: heading
+    label: Page title
+    type: string
+  - name: intro
+    label: Opening paragraph
+    type: text
+  - name: sections
+    label: Sections
+    type: object
+    list: true
+    fields:
+    - name: heading
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+    - name: points
+      label: Bullet points (optional)
+      type: text
+      list: true
+    - name: after
+      label: Text after the bullet points (optional)
+      type: text
+  - name: contact_heading
+    label: Contact section heading
+    type: string
+  - name: contact_text
+    label: Contact section text (your email is added after it)
+    type: text
+  - name: notice_on
+    label: Show the cookie notice at the bottom of the site
+    type: boolean
+  - name: notice_text
+    label: Cookie notice text
+    type: text
+  - name: notice_button
+    label: Cookie notice button
+    type: string
+- name: business
+  label: Business details
+  type: file
+  path: _data/business.yml
+  format: yaml
+  fields:
+  - name: what
+    label: What the business does
+    type: string
+  - name: area
+    label: Area served
+    type: string
+  - name: legal_name
+    label: Registered business name (if different from Speed Of Photography)
+    type: string
+  - name: phone
+    label: Business phone (shown publicly)
+    type: string
+  - name: address
+    label: Business address (shown publicly, so avoid your home address)
     type: string
 - name: utmedia
   label: UTMedia page

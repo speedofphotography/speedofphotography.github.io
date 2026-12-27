@@ -59,7 +59,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ base }}/style.css?v=32">
+  <link rel="stylesheet" href="{{ base }}/style.css?v=33">
   {%- if page.noindex %}
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
@@ -74,6 +74,7 @@
   {%- endif %}
 </head>
 <body>
+  <a class="skip-link" href="#top">Skip to main content</a>
   <header class="site-header">
     <nav class="nav">
       <a href="{{ base }}/" class="logo" aria-label="{{ c.business_name | escape }} home">
@@ -94,7 +95,7 @@
     </nav>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
 {{ content }}
   </main>
 
@@ -114,13 +115,33 @@
         <li><a href="{{ base }}/packages/">{{ book_label | escape }}</a></li>
         <li><a href="{{ c.contact.instagram_url | escape }}" target="_blank" rel="noopener">{{ nav.instagram | default: "Instagram" | escape }}</a></li>
         <li><a href="mailto:{{ c.contact.email | escape }}">{{ nav.email | default: "Email" | escape }}</a></li>
-        <li><a href="{{ base }}/privacy/"{% if page.url == "/privacy/" %} aria-current="page"{% endif %}>{{ site.data.privacy.nav_label | default: "Privacy policy" | escape }}</a></li>
       </ul>
-      <p class="copyright">&copy; <span id="year"></span> {{ c.business_name | escape }}</p>
+      {%- assign biz = site.data.business %}
+      <div class="footer-legal">
+        <p class="copyright">&copy; <span id="year"></span> {{ biz.legal_name | default: c.business_name | escape }}
+          {%- if biz.what and biz.what != "" %} &middot; {{ biz.what | escape }}{% endif %}
+          {%- if biz.area and biz.area != "" %} &middot; {{ biz.area | escape }}{% endif %}
+          {%- if biz.address and biz.address != "" %} &middot; {{ biz.address | escape }}{% endif %}
+          {%- if biz.phone and biz.phone != "" %} &middot; {{ biz.phone | escape }}{% endif %}</p>
+        <ul class="legal-links">
+          <li><a href="{{ base }}/privacy/"{% if page.url == "/privacy/" %} aria-current="page"{% endif %}>{{ site.data.privacy.nav_label | default: "Privacy policy" | escape }}</a></li>
+          <li><a href="{{ base }}/terms/"{% if page.url == "/terms/" %} aria-current="page"{% endif %}>{{ site.data.terms.nav_label | default: "Terms of service" | escape }}</a></li>
+          <li><a href="{{ base }}/cookies/"{% if page.url == "/cookies/" %} aria-current="page"{% endif %}>{{ site.data.cookies.nav_label | default: "Cookie policy" | escape }}</a></li>
+        </ul>
+      </div>
     </div>
   </footer>
 
-  <script src="{{ base }}/script.js?v=20"></script>
+  {%- assign ck = site.data.cookies %}
+  {%- if ck.notice_on %}
+  {%- comment %} Shown by script.js until it's closed once. {% endcomment %}
+  <section class="cookie-notice" id="cookie-notice" aria-label="Cookie notice" hidden>
+    <p>{{ ck.notice_text | escape }} <a href="{{ base }}/cookies/">{{ ck.nav_label | default: "Cookie policy" | escape }}</a></p>
+    <button type="button" class="btn btn-ghost">{{ ck.notice_button | default: "Got it" | escape }}</button>
+  </section>
+  {%- endif %}
+
+  <script src="{{ base }}/script.js?v=21"></script>
   {%- if page.url == "/" %}
   <script src="{{ base }}/build-fx.js?v=7"></script>
   {%- endif %}

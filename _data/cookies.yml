@@ -1,0 +1,32 @@
+# The cookie policy at /cookies/ and the small notice at the bottom of every page (Pages CMS > Cookie policy).
+# The notice has no accept/reject buttons because the site has nothing optional to turn off. If advertising, Google
+# Analytics, embedded videos or anything else that sets tracking cookies is ever added, that has to change: visitors
+# must then be able to say no, and those things must not load until they say yes.
+nav_label: Cookie policy
+seo_title: Cookie policy
+seo_description: What speedofphotography.com saves in your browser, and why there are no advertising or tracking cookies.
+notice_on: true
+notice_text: This site doesn't use advertising or tracking cookies. It only saves a few small things it needs to work.
+notice_button: Got it
+eyebrow: The fine print
+heading: Cookie policy
+updated: December 26, 2026
+intro: "The short version: this site doesn't use advertising or tracking cookies. It saves a few small things in your browser so it works properly."
+sections:
+- heading: What cookies are
+  text: Cookies are small notes a website saves in your browser. Sites can also save notes in your browser's own storage, which does a similar job. This page covers both.
+- heading: What this site saves
+  points:
+  - "Home page animation: remembers that you've already seen it, so it doesn't replay on every visit to the home page. It clears when you close the tab."
+  - "Client gallery key: saved only if you unlock a gallery, so you don't have to sign in each time. It works for up to 30 days, and stays in your browser until you clear it."
+  - "Cookie notice: remembers that you closed the notice, so it doesn't keep coming back. It stays until you clear it."
+- heading: Cookies from Cloudflare
+  text: Cloudflare hosts and protects this site. It may set a security cookie when it needs one, such as to tell people from bots. The visitor statistics I get from Cloudflare don't use cookies.
+- heading: Other websites
+  text: This site's fonts come from Google, which receives your IP address and browser details when they load. If you follow a link to another site, such as Instagram, Google Maps or the Pictorem print shop, that site may set its own cookies under its own policy.
+- heading: Why there's no accept or reject button
+  text: There's nothing optional to turn off. If I ever add something that isn't needed for the site to work and uses cookies, I'll ask you first.
+- heading: Clearing or blocking them
+  text: You can clear or block cookies and site data in your browser's settings. The site will still work, but you may see the home page animation again and need to unlock your gallery again.
+contact_heading: Questions
+contact_text: For anything about cookies on this site, email me at

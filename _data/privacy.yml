@@ -7,7 +7,7 @@ eyebrow: The fine print
 heading: Privacy policy
 updated: December 26, 2026
 intro: I'm a photographer, not a data company. I collect what I need to answer you, plan your shoot and deliver your photos. I don't sell your information or use it for advertising.
-form_note: What you send is only used as described in the
+form_note: I only use what you send as described in the
 sections:
 - heading: Who this covers
   text: |-
@@ -26,7 +26,7 @@ sections:
     I also use Cloudflare Web Analytics to see visitor numbers, popular pages, where visitors come from and how fast pages load. It doesn't use cookies to track you.
 - heading: Cookies and browser storage
   text: |-
-    I don't use advertising or tracking cookies. The site saves two small things in your browser: a note that you've already seen the home page animation, which clears when you close the tab, and, if you unlock a client gallery, a key so you don't have to sign in on every visit. The gallery key works for up to 30 days, and you can remove it any time by clearing your browser's site data.
+    I don't use advertising or tracking cookies. The site saves a few small things in your browser: a note that you've already seen the home page animation, a note that you closed the cookie notice, and, if you unlock a client gallery, a key so you don't have to sign in on every visit. You can remove them any time by clearing your browser's site data. The cookie policy has the details.
 
     Cloudflare may set a cookie if it needs one for security, such as telling people from bots.
 - heading: How I use your information
@@ -34,7 +34,7 @@ sections:
   - To reply to you, give you a quote, and plan and carry out your shoot.
   - To deliver your photos and email you about your booking or gallery.
   - To keep records of clients and past shoots.
-  - To review UTMedia applications and location suggestions.
+  - To review location suggestions and UTMedia applications. I may share an application with the people who help run UTMedia.
   - To keep the site working, secure and improving.
 - heading: Client galleries
   text: |-

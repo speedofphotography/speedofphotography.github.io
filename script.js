@@ -30,6 +30,23 @@ function setMenu(open) {
 }
 toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
 links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || toggle.getAttribute("aria-expanded") !== "true") return;
+  setMenu(false);
+  toggle.focus();
+});
+
+// ---------- Cookie notice (text in _data/cookies.yml): stays closed once it's been closed ----------
+const cookieNotice = document.getElementById("cookie-notice");
+if (cookieNotice) {
+  let closed = false;
+  try { closed = localStorage.getItem("cookie-notice") === "closed"; } catch (e) { /* storage blocked: show it */ }
+  cookieNotice.hidden = closed;
+  cookieNotice.querySelector("button").addEventListener("click", () => {
+    cookieNotice.hidden = true;
+    try { localStorage.setItem("cookie-notice", "closed"); } catch (e) { /* it'll show again next time */ }
+  });
+}
 
 // ---------- Portfolio: photos of the same car sit together ----------
 // The car is read from each photo's caption: "McLaren Solus GT badge" and "McLaren Solus GT cockpit" are both the
@@ -73,7 +90,7 @@ document.querySelectorAll(".filter").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".filter").forEach((b) => {
       b.classList.toggle("is-active", b === btn);
-      b.setAttribute("aria-selected", String(b === btn));
+      b.setAttribute("aria-pressed", String(b === btn));
     });
     const cat = btn.dataset.filter;
     shots.filter((s) => s.closest(".gallery")).forEach((s) => s.classList.toggle("is-hidden", cat !== "all" && s.dataset.cat !== cat));
@@ -164,6 +181,7 @@ function closeLightbox() {
 shots.forEach((shot) => {
   shot.tabIndex = 0;
   shot.setAttribute("role", "button");
+  shot.setAttribute("aria-label", `View photo: ${shot.querySelector("figcaption").textContent}`);
   shot.addEventListener("click", () => openLightbox(shot));
   shot.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -182,6 +200,12 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeLightbox();
   if (e.key === "ArrowLeft") show(current - 1);
   if (e.key === "ArrowRight") show(current + 1);
+  if (e.key === "Tab") { // keep the keyboard inside the viewer while it's open
+    const stops = [...lightbox.querySelectorAll("button, a[href], video")].filter((el) => el.offsetParent !== null || el.getClientRects().length);
+    const first = stops[0], last = stops[stops.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
 });
 }
 
@@ -361,10 +385,15 @@ document.querySelectorAll(".location-media").forEach((media) => {
   const main = media.querySelector(".location-photo");
   const season = media.querySelector(".location-season");
   const credit = media.querySelector(".location-credit");
+  const place = media.closest(".location").querySelector("h3")?.textContent || "";
+  const press = (on) => media.querySelectorAll(".location-thumb").forEach((t) => t.setAttribute("aria-pressed", String(t === on)));
+  press(media.querySelector(".location-thumb.is-active"));
   media.querySelectorAll(".location-thumb").forEach((thumb) => {
     thumb.addEventListener("click", () => {
       media.querySelectorAll(".location-thumb").forEach((t) => t.classList.toggle("is-active", t === thumb));
       main.style.setProperty("--img", `url('${thumb.dataset.img}')`);
+      main.setAttribute("aria-label", [place, thumb.dataset.label].filter(Boolean).join(", "));
+      press(thumb);
       season.textContent = thumb.dataset.label || "";
       credit.textContent = thumb.dataset.credit || "";
       credit.hidden = !thumb.dataset.credit;
