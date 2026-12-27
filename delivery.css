@@ -30,7 +30,7 @@
   font: inherit;
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius);
 }
 .delivery-open input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
@@ -64,7 +64,7 @@
 .delivery-state { color: var(--muted); margin: 0 0 24px; }
 .delivery-state[hidden] { display: none; }
 .delivery-help { color: var(--muted); margin: 32px 0 0; }
-.delivery-help a { color: var(--accent); }
+.delivery-help a { color: var(--accent-text); }
 
 /* Tiles: previews fade in once loaded; captions stay readable on every photo. */
 .delivery-tile { background-size: cover; }
@@ -155,7 +155,7 @@
   transition: border-color 0.2s, color 0.2s;
 }
 .delivery-lb-dl:hover,
-.delivery-lb-save:hover { border-color: var(--accent); color: var(--accent); }
+.delivery-lb-save:hover { border-color: var(--accent); color: var(--accent-text); }
 .delivery-lb-save[hidden] { display: none; }
 
 @media (max-width: 640px) {
