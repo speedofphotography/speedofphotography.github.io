@@ -747,6 +747,60 @@ content:
   - name: coming_soon
     label: Text shown before the shop link is filled in
     type: text
+- name: privacy
+  label: Privacy policy
+  type: file
+  path: _data/privacy.yml
+  format: yaml
+  fields:
+  - name: updated
+    label: Last updated (change this whenever you change the policy)
+    type: string
+  - name: nav_label
+    label: Footer link text
+    type: string
+  - name: seo_title
+    label: Browser tab / Google title
+    type: string
+  - name: seo_description
+    label: Google description
+    type: text
+  - name: eyebrow
+    label: Small label above the title
+    type: string
+  - name: heading
+    label: Page title
+    type: string
+  - name: intro
+    label: Opening paragraph
+    type: text
+  - name: sections
+    label: Sections
+    type: object
+    list: true
+    fields:
+    - name: heading
+      label: Heading
+      type: string
+    - name: text
+      label: Text
+      type: text
+    - name: points
+      label: Bullet points (optional)
+      type: text
+      list: true
+    - name: after
+      label: Text after the bullet points (optional)
+      type: text
+  - name: contact_heading
+    label: Contact section heading
+    type: string
+  - name: contact_text
+    label: Contact section text (your email is added after it)
+    type: text
+  - name: form_note
+    label: Line under the site's forms (the words 'privacy policy' and a link are added after it)
+    type: string
 - name: utmedia
   label: UTMedia page
   type: file

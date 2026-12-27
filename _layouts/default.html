@@ -59,7 +59,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ base }}/style.css?v=31">
+  <link rel="stylesheet" href="{{ base }}/style.css?v=32">
   {%- if page.noindex %}
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
@@ -114,6 +114,7 @@
         <li><a href="{{ base }}/packages/">{{ book_label | escape }}</a></li>
         <li><a href="{{ c.contact.instagram_url | escape }}" target="_blank" rel="noopener">{{ nav.instagram | default: "Instagram" | escape }}</a></li>
         <li><a href="mailto:{{ c.contact.email | escape }}">{{ nav.email | default: "Email" | escape }}</a></li>
+        <li><a href="{{ base }}/privacy/"{% if page.url == "/privacy/" %} aria-current="page"{% endif %}>{{ site.data.privacy.nav_label | default: "Privacy policy" | escape }}</a></li>
       </ul>
       <p class="copyright">&copy; <span id="year"></span> {{ c.business_name | escape }}</p>
     </div>

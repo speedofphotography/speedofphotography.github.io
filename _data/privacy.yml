@@ -1,0 +1,64 @@
+# The privacy policy at /privacy/ (Pages CMS > Privacy policy). It describes what the site really does, so update it
+# (and the date) whenever a form, a new service (email, analytics, payments, embeds) or a storage change is added.
+nav_label: Privacy policy
+seo_title: Privacy policy
+seo_description: What information Speed Of Photography collects through this website, how it's used, and how to have it removed.
+eyebrow: The fine print
+heading: Privacy policy
+updated: December 26, 2026
+intro: I'm a photographer, not a data company. I collect what I need to answer you, plan your shoot and deliver your photos. I don't sell your information or use it for advertising.
+form_note: What you send is only used as described in the
+sections:
+- heading: Who this covers
+  text: |-
+    This policy covers speedofphotography.com, including its booking form, client galleries and UTMedia application. "I" and "me" mean Speed Of Photography.
+- heading: What you send me
+  text: I receive what you type into a form on this site.
+  points:
+  - "Booking requests: your name and email, plus anything else you fill in, such as your phone number, Instagram handle, car, shoot type, add-ons, preferred date, location, how you heard about me and your message."
+  - "Location suggestions: the location, your notes and your name if you give it."
+  - "UTMedia applications: your name, social media handles and why you want to join."
+  - "Emails and direct messages: whatever you choose to send."
+- heading: What's collected automatically
+  text: |-
+    Cloudflare hosts this site and handles technical details such as your IP address, browser type and the pages requested, to deliver the site and protect it from abuse.
+
+    I also use Cloudflare Web Analytics to see visitor numbers, popular pages, where visitors come from and how fast pages load. It doesn't use cookies to track you.
+- heading: Cookies and browser storage
+  text: |-
+    I don't use advertising or tracking cookies. The site saves two small things in your browser: a note that you've already seen the home page animation, which clears when you close the tab, and, if you unlock a client gallery, a key so you don't have to sign in on every visit. The gallery key works for up to 30 days, and you can remove it any time by clearing your browser's site data.
+
+    Cloudflare may set a cookie if it needs one for security, such as telling people from bots.
+- heading: How I use your information
+  points:
+  - To reply to you, give you a quote, and plan and carry out your shoot.
+  - To deliver your photos and email you about your booking or gallery.
+  - To keep records of clients and past shoots.
+  - To review UTMedia applications and location suggestions.
+  - To keep the site working, secure and improving.
+- heading: Client galleries
+  text: |-
+    Finished photos are stored with Cloudflare and shared through a private link. Galleries are kept out of search engines, and may also need a password or your email address to open. Passwords and email addresses used to unlock a gallery are stored in a scrambled (hashed) form.
+
+    Anyone who has the link, and the password or email if there is one, can view and download the photos, so share them with care.
+- heading: Who else handles your information
+  text: I don't sell or rent your information. These services handle some of it so the site and my business can run.
+  points:
+  - "Cloudflare: hosts the site, its analytics, client galleries and an encrypted copy of my booking and client records."
+  - "FormSubmit: turns what you send through a form into an email to me."
+  - "Google: provides my email (Gmail) and the site's fonts. Loading the fonts sends your IP address and browser details to Google."
+  - "Pictorem: runs the print shop. If you order a print, you give your order, shipping and payment details directly to them, under their privacy policy."
+  after: |-
+    I may also share information if the law requires it. Links to other sites, such as Instagram, Discord and ShotFinder, lead to services with their own privacy policies.
+- heading: How long I keep it
+  text: I keep messages, booking details and client records for as long as I need them for the purposes above or for my business records. Galleries may be given an end date, after which the link stops working. You can ask me to delete your information sooner.
+- heading: Your choices
+  text: You can ask me what information I have about you, and ask me to correct it or delete it, wherever you live. I may need to confirm it's you first, and I may have to keep some records if the law requires it.
+- heading: Children
+  text: This site isn't aimed at children under 13, and I don't knowingly collect their information. If you think a child has sent me theirs, contact me and I'll delete it.
+- heading: Security
+  text: The site uses an encrypted connection, and my client records are stored encrypted. No website or storage service can promise perfect security, though.
+- heading: Changes to this policy
+  text: If how I handle information changes, I'll update this page and the date at the top.
+contact_heading: Questions or requests
+contact_text: For anything about your privacy, including having your information deleted, email me at

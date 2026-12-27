@@ -132,6 +132,7 @@ permalink: /utmedia/
         <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" class="btn btn-primary field-full" data-label="{{ u.join_button | default: "Apply to join" | escape }}">{{ u.join_button | default: "Apply to join" | escape }}</button>
         <p class="form-status field-full" role="status" aria-live="polite"></p>
+        <p class="form-privacy field-full">{{ site.data.privacy.form_note | default: "What you send is only used as described in the" | escape }} <a href="{{ site.baseurl }}/privacy/">privacy policy</a>.</p>
       </form>
       {%- if u.join_link and u.join_link != "" %}
       <p class="utm-alt-link"><a href="{{ u.join_link | escape }}" target="_blank" rel="noopener">{{ af.alt_link_text | default: "Or join here" | escape }} &rarr;</a></p>
