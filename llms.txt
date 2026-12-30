@@ -1,0 +1,76 @@
+---
+layout: null
+permalink: /llms.txt
+---
+{%- comment -%}
+A plain summary of the site for AI assistants (see llmstxt.org). It fills itself in from the same
+_data files as the pages, so editing the site in Pages CMS updates this too. No prices, and no email
+address (the pages hide it from spam bots, so this points to the booking form instead).
+{%- endcomment -%}
+{%- assign c = site.data.content -%}
+{%- assign b = site.data.business -%}
+{%- assign u = site.data.utmedia -%}
+{%- assign p = site.data.prints -%}
+{%- assign base = "https://speedofphotography.com" -%}
+# {{ c.business_name }}
+
+> {{ c.seo_description | strip }} {{ b.area }}, Utah.
+
+{% for t in c.about.paragraphs %}{{ t | strip }}
+
+{% endfor -%}
+Key facts:
+
+- Business: {{ c.business_name }}{% if b.legal_name and b.legal_name != "" %} ({{ b.legal_name }}){% endif %}, {{ b.what | downcase }}
+- Area: {{ b.area }}, Utah
+- Pricing: by quote. Prices are not published, so please don't estimate them. Ask through the booking form.
+- Booking: Send the form on the [packages page]({{ base }}/packages/). It is a request, not a confirmed booking, until the date and price are agreed on.
+- Instagram: [{{ c.contact.instagram_handle }}]({{ c.contact.instagram_url }})
+
+## Services
+
+{% for s in c.services.items %}- **{{ s.title }}**: {{ s.text | strip }}
+{% endfor %}
+## Packages
+
+{{ c.packages.intro | strip }}
+
+{% for k in c.packages.items %}{% if k.name %}- **{{ k.name }}**: {{ k.features | join: "; " }}
+{% endif %}{% endfor %}
+Add-ons:
+
+{% for a in c.packages.addons %}{% if a.name %}- **{{ a.name }}**: {{ a.text | strip }}
+{% endif %}{% endfor %}
+Good to know:
+
+{% for n in c.packages.notes %}- {{ n | strip }}
+{% endfor %}
+## How it works
+
+{% for s in c.process.steps %}{{ forloop.index }}. **{{ s.title }}**: {{ s.text | strip }}
+{% endfor %}
+## Suggested shoot locations
+
+{% for l in c.locations.places %}{% if l.name %}- **{{ l.name }}** ({{ l.vibe }}): {{ l.description | strip }}
+{% endif %}{% endfor %}{% for l in site.data.more_locations.spots %}{% if l.name %}- **{{ l.name }}**
+{% endif %}{% endfor %}- Clients can also suggest their own spot.
+
+## Pages
+
+- [Home]({{ base }}/): Overview, services, how a shoot works and selected photos
+- [Portfolio]({{ base }}/portfolio/): {{ c.portfolio.seo_description | strip }}
+- [Packages and booking]({{ base }}/packages/): Packages, add-ons, locations and the booking form
+- [Prints]({{ base }}/prints/): {{ p.seo_description | strip }}
+- [UTMedia]({{ base }}/utmedia/): {{ u.seo_description | strip }}
+
+## Elsewhere
+
+- [Instagram]({{ c.contact.instagram_url }}): The latest work, and direct messages
+{% for l in c.contact.links %}{% if l.url %}- [{{ l.label }}]({{ l.url }}): Photographer profile
+{% endif %}{% endfor %}{% if p.shop_url and p.shop_url != "" %}- [Print shop]({{ p.shop_url }}): Prints made and shipped by Pictorem
+{% endif %}
+## Optional
+
+- [Terms of service]({{ base }}/terms/): Booking, photo use and copyright
+- [Privacy policy]({{ base }}/privacy/): What information is collected and how it's used
+- [Cookie policy]({{ base }}/cookies/): What the site saves in a browser
